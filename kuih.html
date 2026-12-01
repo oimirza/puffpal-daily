@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>html{color-scheme:light}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Puffpal Kuih Friends</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: portrait-first character sheet — a live 3D turntable on top, then one row per kuih line showing its 5 stages left to right. Warm kuih-stall pastels, single look by choice, matching the game. */
+:root{
+  --bg:#fff4e6; --paper:#fffbf4; --card:#ffffff; --ink:#3d2a24; --ink-soft:#7d665c; --line:#f0e0d0; --track:#f6ebe0;
+  --pandan:#3f9a3a; --pandan-bg:#e6f6df; --rempah:#d9512c; --rempah-bg:#ffece4; --santan:#2f9a74; --santan-bg:#e7f7ef; --gebu:#c98a12; --gebu-bg:#fff4d6; --pelangi:#d1559a; --pelangi-bg:#ffeaf4;
+  --f-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+.wrap{max-width:1000px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+header{display:grid;gap:6px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(32px,7vw,48px);line-height:1;margin:0;text-wrap:balance}
+.lede{margin:0;color:var(--ink-soft);max-width:62ch}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--pelangi);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;background:var(--paper);border-radius:28px;padding:18px;box-shadow:0 10px 30px rgba(110,60,30,.10)}
+.view{position:relative;border-radius:22px;aspect-ratio:1/1;max-width:100%;overflow:hidden;background:var(--line)}
+.view canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.view .drag{position:absolute;left:12px;bottom:10px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);background:rgba(255,255,255,.75);padding:4px 9px;border-radius:99px}
+.info{display:grid;gap:12px;align-content:start;min-width:0}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:var(--track);color:var(--ink-soft)}
+.tag.el{color:var(--card)}
+.info h2{font-family:var(--f-display);font-size:40px;line-height:1;margin:0}
+.info p{margin:0}
+.dex{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin:0}
+.dex dt{font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;font-size:11px;padding-top:2px}
+.dex dd{margin:0;font-variant-numeric:tabular-nums}
+.chain{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.chain button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:4px;display:grid;justify-items:center;gap:2px;min-width:0}
+.chain button img{width:100%;aspect-ratio:1/1;display:block}
+.chain button span{font-size:10px;font-weight:800;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+.chain button.on{border-color:var(--ink)}
+.nav{display:flex;gap:8px}
+.nav button{flex:1;border:0;border-radius:14px;padding:10px;font-weight:800;background:var(--ink);color:var(--card)}
+.nav button.alt{background:var(--track);color:var(--ink)}
+.nav button:disabled{opacity:.35;cursor:default}
+.rules{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.rule{background:var(--paper);border-radius:16px;padding:10px 12px;min-width:0}
+.rule b{display:block;font-family:var(--f-display);font-size:17px}
+.rule small{display:block;font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.line{border-radius:26px;padding:16px;display:grid;gap:12px}
+.line-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.line-head h3{font-family:var(--f-display);font-size:26px;margin:0;line-height:1}
+.line-head .meta{font-size:13px;color:var(--ink-soft);font-weight:700}
+.pick{margin-left:auto;border:0;border-radius:99px;padding:7px 14px;font-weight:800;font-size:13px;color:var(--card)}
+.row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.card{border:2px solid transparent;background:var(--card);border-radius:20px;padding:8px 8px 10px;display:grid;gap:2px;text-align:left;min-width:0;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card.on{border-color:var(--ink)}
+.card img{width:100%;aspect-ratio:1/1;display:block;border-radius:14px}
+.card .st{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft)}
+.card .nm{font-family:var(--f-display);font-weight:800;font-size:18px;line-height:1.1;overflow-wrap:anywhere}
+.card .lv{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.pandan{background:var(--pandan-bg)}.rempah{background:var(--rempah-bg)}.santan{background:var(--santan-bg)}.gebu{background:var(--gebu-bg)}.pelangi{background:var(--pelangi-bg)}
+.bg-pandan{background:var(--pandan)}.bg-rempah{background:var(--rempah)}.bg-santan{background:var(--santan)}.bg-gebu{background:var(--gebu)}.bg-pelangi{background:var(--pelangi)}
+.note{font-size:13px;color:var(--ink-soft);margin:0}
+@media (max-width:760px){
+  .stage{grid-template-columns:1fr}
+  .rules{grid-template-columns:repeat(5,minmax(120px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+  .row{grid-template-columns:repeat(5,minmax(128px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-inline:-4px;padding-inline:4px}
+  .card,.rule{scroll-snap-align:start}
+  .info h2{font-size:34px}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Puffpal Daily · Kuih edition</span>
+    <h1>Pilih kawan kuih kamu</h1>
+    <p class="lede">Five starters inspired by Malaysian kuih: ondeh-ondeh, karipap, seri muka, bahulu and kuih lapis. Each one evolves step by step through its real recipe, and its final form is the actual kuih. Tap any card to spin it in 3D.</p>
+  </header>
+
+  <section class="stage" aria-label="Selected character">
+    <div class="view"><canvas id="view" aria-label="3D model of the selected character"></canvas><span class="drag">Drag to spin</span></div>
+    <div class="info">
+      <div class="tag-row"><span class="tag el" id="i-el"></span><span class="tag" id="i-stage"></span><span class="tag" id="i-best"></span></div>
+      <h2 id="i-name"></h2>
+      <p id="i-desc"></p>
+      <dl class="dex">
+        <dt>Kuih</dt><dd id="i-kuih"></dd>
+        <dt>Evolves</dt><dd id="i-evo"></dd>
+        <dt>Height</dt><dd id="i-h"></dd>
+        <dt>Nature</dt><dd id="i-nat"></dd>
+      </dl>
+      <div class="chain" id="chain" aria-label="Evolution line"></div>
+      <div class="nav"><button class="alt" id="prev">Previous stage</button><button id="next">Next stage</button></div>
+    </div>
+  </section>
+
+  <section aria-label="Growth stages"><div class="rules" id="rules"></div></section>
+  <div id="lines" style="display:grid;gap:16px"></div>
+  <p class="note">Each line follows the real recipe step by step, from the first ingredient to cooking, and its final form is the actual kuih. Names mix Malay words: panas (hot), goreng (fry), tuang (pour), kukus (steam), asap (smoke), warna (colour). </p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+function h(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}for(const c of kids.flat()){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
+
+const STAGES=[
+  {name:'Langkah 1',en:'Step 1',lv:1,gate:'Hatches from its egg'},
+  {name:'Langkah 2',en:'Step 2',lv:5,gate:'Lv 5 · 2 days old'},
+  {name:'Langkah 3',en:'Step 3',lv:12,gate:'Lv 12 · 5 days old'},
+  {name:'Langkah 4',en:'Step 4',lv:22,gate:'Lv 22 · 10 days old'},
+  {name:'Langkah 5',en:'Final kuih',lv:35,gate:'Lv 35 · 20 days old · 7-day streak'}
+];
+const LINES=[
+  {id:'ondeh',cls:'pandan',el:'Pandan',best:'Best at Health',kuih:'Ondeh-ondeh',nature:'Sweet and gentle',
+   steps:['Gula melaka','Pandan dough','Boiling','Hot and wet','Rolled in kelapa'],
+   names:['Gulagu','Pandoh','Rebusdeh','Panasdeh','Ondeh-Ondeh'],
+   desc:['A block of gula melaka with a pandan sprout. Sweet, sticky and shy.','Pandan dough wrapped around a piece of gula melaka, dusted in flour.','Bobbing in a pot of boiling water. It floats up when it is cooked!','Fresh out of the pot on a strainer. Hot, shiny, dripping and steaming.','Rolled in fresh grated kelapa, with gula melaka oozing out. The real ondeh-ondeh!'],h:[0.3,0.35,0.6,0.5,0.5]},
+  {id:'karipap',cls:'rempah',el:'Rempah',best:'Best at Power',kuih:'Karipap',nature:'Bold and spicy',
+   steps:['Potato','Curry filling','Wrapped in pastry','Frying','Golden karipap'],
+   names:['Kentangi','Kariku','Dohpap','Gorengpap','Karipap'],
+   desc:['A little potato with a chilli sprout. It dreams of becoming curry.','Diced potato cooked in spicy curry with peas and a curry leaf.','Curry filling folded into pale pastry, with the edge twisted shut.','Sizzling in a kuali of hot oil. Its crust is turning golden.','Crispy and golden with a twisted edge, served with a little dish of sambal. The real karipap!'],h:[0.3,0.4,0.5,0.6,0.5]},
+  {id:'serimuka',cls:'santan',el:'Santan',best:'Best at Mood',kuih:'Seri muka',nature:'Calm and kind',
+   steps:['Santan','Steamed pulut','Pandan custard poured','Steaming','Seri muka slice'],
+   names:['Santi','Pulutek','Tuangri','Kukusri','Seri Muka'],
+   desc:['A coconut cup full of fresh santan, with one pandan leaf on top.','Pulut steamed with santan until soft and sticky.','The pulut is pressed flat in a tray, and pandan custard is poured on top.','Steaming in a dandang until the green custard sets.','A neat square slice: sticky white pulut below, glossy green custard on top, on a banana leaf. The real seri muka!'],h:[0.3,0.35,0.5,0.6,0.4]},
+  {id:'bahulu',cls:'gebu',el:'Gebu',best:'Best at Speed',kuih:'Kuih bahulu',nature:'Quick and playful',
+   steps:['Egg','Whisked batter','In the brass mould','Baking over sabut','Golden bahulu'],
+   names:['Telurlu','Adulu','Acuanlu','Asaplu','Bahulu'],
+   desc:['A cheeky egg with a cracked top, dusted in flour.','Whisked into fluffy batter. It giggles every time the whisk spins.','Poured into the flower-shaped brass mould, still pale and wobbly.','Baking with burning sabut kelapa above and below. Smoky and golden.','A golden flower-shaped bahulu with a crisp top and soft inside. The real kuih bahulu!'],h:[0.3,0.4,0.3,0.6,0.4]},
+  {id:'lapis',cls:'pelangi',el:'Pelangi',best:'Best at Brain',kuih:'Kuih lapis',nature:'Dreamy and clever',
+   steps:['Ubi kayu','Santan batter','Coloured','Steamed layer by layer','Kuih lapis slice'],
+   names:['Ubiku','Adulap','Warnalap','Kukuslap','Kuih Lapis'],
+   desc:['Ubi kayu, the root that tapioca flour comes from. Full of starch and big ideas.','Tapioca and rice flour mixed with santan and sugar into a smooth batter.','The batter is split up and coloured pink and white.','Steamed one thin layer at a time. Every new layer makes it a little smarter.','A soft, bouncy slice of pink and white layers, with one layer peeling up. The real kuih lapis!'],h:[0.3,0.35,0.4,0.6,0.4]}
+];
+
+/* ---------- materials, outlines, helpers ---------- */
+const gm=new THREE.DataTexture(new Uint8Array([85,150,205,255]),4,1,THREE.LuminanceFormat);gm.minFilter=gm.magFilter=THREE.NearestFilter;gm.needsUpdate=true;
+const MC={};const toon=(c,x)=>{if(x)return new THREE.MeshToonMaterial(Object.assign({color:c,gradientMap:gm},x));if(!MC[c])MC[c]=new THREE.MeshToonMaterial({color:c,gradientMap:gm});return MC[c]};
+const glow=c=>new THREE.MeshBasicMaterial({color:c});
+const OL={};function olMat(t){const k=t.toFixed(4);if(!OL[k])OL[k]=new THREE.ShaderMaterial({uniforms:{t:{value:t}},vertexShader:'uniform float t;void main(){vec3 p=position+normalize(normal)*t;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}',fragmentShader:'void main(){gl_FragColor=vec4(0.20,0.12,0.09,1.0);}',side:THREE.BackSide});return OL[k]}
+/* M: mesh with an ink outline. ol = outline thickness in geometry units (0 = none) */
+function M(geo,mat,x,y,z,ol){const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);
+  if(ol!==0){geo.computeBoundingSphere();const t=Math.min(ol||.03,geo.boundingSphere.radius*.12);m.add(new THREE.Mesh(geo,olMat(t)))}return m}
+function G(x,y,z){const g=new THREE.Group();g.position.set(x||0,y||0,z||0);return g}
+const U=new THREE.SphereGeometry(1,40,28);
+function ell(rx,ry,rz,mat,x,y,z,ol){const m=M(U,mat,x,y,z,ol===undefined?.035:ol);m.scale.set(rx,ry,rz);return m}
+function rnd(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+function onSurf(rx,ry,rz,u,v){const th=u*Math.PI*2,ph=Math.acos(2*v-1);const x=Math.sin(ph)*Math.cos(th),y=Math.cos(ph),z=Math.sin(ph)*Math.sin(th);return{x:x*rx,y:y*ry,z:z*rz}}
+function cyl(r1,r2,len,mat,x,y,z,ol){return M(new THREE.CylinderGeometry(r1,r2,len,14),mat,x,y,z,ol)}
+function cone(r,len,mat,x,y,z,ol){return M(new THREE.ConeGeometry(r,len,16),mat,x,y,z,ol)}
+function leaf(len,mat,wid,ol){const g=new THREE.Group();const m=ell(len/2,len/2*.12,len/2*(wid||.3),mat,len/2,0,0,ol===undefined?.06:ol);g.add(m);return g}
+function roundRect(w,d,r){const s=new THREE.Shape(),x=-w/2,y=-d/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+d-r);s.quadraticCurveTo(x+w,y+d,x+w-r,y+d);s.lineTo(x+r,y+d);s.quadraticCurveTo(x,y+d,x,y+d-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+const BC={};function blockGeo(w,d,hh,bev,r){const k=[w,d,hh,bev,r].map(v=>v.toFixed(3)).join();if(!BC[k]){const g=new THREE.ExtrudeGeometry(roundRect(w,d,r),{depth:hh,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:3,curveSegments:6});g.rotateX(-Math.PI/2);g.translate(0,bev,0);BC[k]=g}return BC[k]}
+function block(w,d,hh,mat,x,y,z,bev,ol){const b=bev||.06;return M(blockGeo(w-2*b,d-2*b,Math.max(.01,hh-2*b),b,Math.min((w-2*b)/2-.01,.12)),mat,x,y,z,ol===undefined?.02:ol)}
+function flame(hh){const g=new THREE.Group();g.add(cone(hh*.36,hh,toon(0xff6a3a),0,hh/2,0,.02));const b=ell(hh*.36,hh*.25,hh*.36,toon(0xff6a3a),0,0,0,.02);g.add(b);g.add(M(new THREE.ConeGeometry(hh*.22,hh*.6,14),glow(0xffd84d),0,hh*.3,hh*.2,0));return g}
+function chili(len){const g=new THREE.Group();const c=cone(.07*len/.4,len,toon(0xe2342b),0,len/2,0,.015);c.rotation.z=Math.PI;g.add(c);g.add(cyl(.025,.035,.09,toon(0x3e9a3a),0,len+.03,0,.01));return g}
+function smoke(n,seed,spread,size){const g=new THREE.Group();const r=rnd(seed);for(let i=0;i<n;i++){const p=new THREE.Mesh(U,new THREE.MeshToonMaterial({color:0xe2dcd6,gradientMap:gm,transparent:true,opacity:.7,depthWrite:false}));p.scale.setScalar(size||.14);p.position.set((r()-.5)*spread,0,(r()-.5)*spread*.5);p.userData={ph:i/n,x0:p.position.x,s:size||.14};g.add(p)}return g}
+function sabut(n,len,spread,seed,flat){const g=new THREE.Group();const r=rnd(seed),cols=[toon(0x8b5a2b),toon(0x6e4520),toon(0xa36d38)];
+  for(let i=0;i<n;i++){const l=len*(.65+r()*.5);const f=new THREE.Group();f.add(cyl(.016,.026,l,cols[i%3],0,l/2,0,0));f.rotation.set(flat?0:(r()-.5)*spread,0,(r()-.5)*spread);g.add(f)}return g}
+function ember(r){return M(new THREE.SphereGeometry(r,10,8),glow(0xff7a2a),0,0,0,0)}
+
+/* Face: simple glossy black eyes, blush and a small smile. CUTE drops lids and fangs. */
+const CUTE=true;
+function face(par,o){if(CUTE){o=Object.assign({},o);o.fang=false;o.open=false;o.er=o.er*.62;if(o.my==null)o.my=o.ey-o.er*1.9;o.ms=o.er*.62}
+  const er=o.er;
+  [-1,1].forEach(sx=>{const g=G(sx*o.ex,o.ey,o.ez);g.rotation.y=sx*(o.spread||.28);
+    /* simple glossy black eye with two white highlights, like the first version */
+    const b=M(new THREE.SphereGeometry(er,24,18),toon(0x2d2140),0,0,0,0);b.scale.set(1,1.18,.55);g.add(b);
+    g.add(M(new THREE.SphereGeometry(er*.32,12,10),glow(0xffffff),er*.28,er*.42,er*.5,0));
+    g.add(M(new THREE.SphereGeometry(er*.16,8,6),glow(0xffffff),-er*.28,-er*.35,er*.5,0));
+    if(o.lid!=null&&!CUTE){const l=M(new THREE.SphereGeometry(er*1.1,20,10,0,Math.PI*2,0,Math.PI*.42),toon(o.lid),0,0,0,.012);l.rotation.set(.45,0,-sx*.3);l.scale.set(.95,1,.62);g.add(l)}
+    par.add(g);
+    const bl=new THREE.Mesh(new THREE.CircleGeometry(er*1.0,20),new THREE.MeshBasicMaterial({color:0xff7f9a,transparent:true,opacity:.55,depthWrite:false}));
+    bl.position.set(sx*(o.ex+er*1.6),o.ey-er*1.6,o.ez-er*.5);bl.rotation.y=sx*.55;bl.scale.y=.6;par.add(bl)});
+  const my=o.my!=null?o.my:o.ey-er*1.45,mz=o.mz!=null?o.mz:o.ez+er*.15,ms=o.ms||er*.7;
+  if(o.open!==false){const m=new THREE.Mesh(new THREE.CircleGeometry(ms,24,Math.PI,Math.PI),new THREE.MeshBasicMaterial({color:0x6b1f2a}));m.position.set(0,my,mz);par.add(m);
+    const t=new THREE.Mesh(new THREE.CircleGeometry(ms*.5,16,Math.PI,Math.PI),new THREE.MeshBasicMaterial({color:0xff8aa0}));t.position.set(0,my-ms*.42,mz+.002);t.scale.y=.6;par.add(t);
+    if(o.fang){[-1,1].forEach(sx=>{const f=new THREE.Mesh(new THREE.ConeGeometry(ms*.16,ms*.35,6),glow(0xffffff));f.rotation.z=Math.PI;f.position.set(sx*ms*.55,my-ms*.12,mz+.003);par.add(f)})}}
+  else{const s=M(new THREE.TorusGeometry(ms*.7,ms*.15,8,18,Math.PI),toon(0x5a2d44),0,my,mz,0);s.rotation.z=Math.PI;par.add(s)}
+}
+function leg(par,x,z,top,len,r,mat,footMat){par.add(cyl(r*.9,r,len,mat,x,top-len/2,z));const f=ell(r*1.25,r*.6,r*1.5,footMat||mat,x,r*.55,z+r*.35);par.add(f);return f}
+function birdLeg(par,x,z,top,len,r){const m=toon(0xd98a2a);par.add(cyl(r,r*.8,len,m,x,top-len/2,z,.01));[-.5,0,.5].forEach(a=>{const t=cone(r*.9,r*4,m,x+Math.sin(a)*r*2,r*.7,z+Math.cos(a)*r*2,.01);t.rotation.set(Math.PI/2,0,-a);par.add(t)})}
+
+/* ---------- ONDEH-ONDEH: blob → quadruped beast carrying a coconut palm ---------- */
+const ON={g:toon(0x6cc94f),g2:toon(0x4f9e3a),gula:toon(0x7a3c14),husk:toon(0x6b3f22,{side:THREE.DoubleSide}),meat:toon(0xfff7ea),flake:toon(0xfffdf6)};
+function flakes(par,cx,cy,cz,rx,ry,rz,n,seed,skipFront){const r=rnd(seed);for(let i=0;i<n;i++){const p=onSurf(rx,ry,rz,r(),r()*.9+.1);if(skipFront&&p.z>rz*.3&&Math.abs(p.y)<ry*.65&&Math.abs(p.x)<rx*.75)continue;
+  const f=new THREE.Mesh(new THREE.BoxGeometry(.09*rx/.5,.02,.035),ON.flake);f.position.set(cx+p.x*1.01,cy+p.y*1.01,cz+p.z*1.01);f.lookAt(cx+p.x*2,cy+p.y*2,cz+p.z*2);f.rotateZ(r()*3);par.add(f)}}
+function gulaCap(par,x,y,z,r,drips){par.add(ell(r,r*.32,r,ON.gula,x,y,z,.04));for(let i=0;i<drips;i++){const a=i/drips*Math.PI*2+.3;par.add(ell(r*.18,r*.38,r*.18,ON.gula,x+Math.cos(a)*r*.85,y-r*.3,z+Math.sin(a)*r*.85,.05))}}
+function coconutShell(par,x,y,z,R){const s=G(x,y,z);const d=M(new THREE.SphereGeometry(R,30,16,0,Math.PI*2,0,Math.PI/2),ON.husk,0,0,0,.02);d.scale.y=.72;s.add(d);
+  const rim=M(new THREE.TorusGeometry(R,R*.07,8,36),ON.meat,0,0,0,.01);rim.rotation.x=Math.PI/2;s.add(rim);
+  const r=rnd(5);for(let i=0;i<14;i++){const a=r()*Math.PI*2,b=r()*1.2;const f=cyl(.008,.008,R*.4,toon(0x4a2a14),Math.cos(a)*R*Math.sin(b)*.95,R*.72*Math.cos(b)*.97,Math.sin(a)*R*Math.sin(b)*.95,0);f.lookAt(0,R*2,0);s.add(f)}
+  par.add(s);return s}
+function palm(segs,frond,nCoco,nFr){const g=new THREE.Group();let y=0,z=0;const A=toon(0x9a6a3e),B=toon(0x7c5230);
+  for(let i=0;i<segs;i++){const r=.12-i*.006;const s=cyl(r*.92,r,.26,i%2?A:B,0,y+.13,z,.012);s.rotation.x=.05*i;g.add(s);y+=.25;z+=.016*i}
+  const crown=G(0,y,z);g.add(crown);const fA=toon(0x3f9a3a),fB=toon(0x5cb84a);
+  for(let i=0;i<nFr;i++){const a=i/nFr*Math.PI*2;const f=new THREE.Group();const l=leaf(frond,i%2?fA:fB,.17);l.rotation.z=-.25-(i%2)*.25;f.add(l);
+    for(let k=1;k<5;k++){const sl=leaf(frond*.28,i%2?fA:fB,.25,0);sl.position.x=frond*k/5;sl.rotation.set(0,.9,-.4);l.add(sl);const sr=leaf(frond*.28,i%2?fA:fB,.25,0);sr.position.x=frond*k/5;sr.rotation.set(0,-.9,-.4);l.add(sr)}
+    f.rotation.y=a;crown.add(f)}
+  for(let i=0;i<nCoco;i++){const a=i/nCoco*Math.PI*2+.4;crown.add(ell(.1,.11,.1,toon(i%2?0x6b8f2a:0x7a4a26),Math.cos(a)*.13,-.1,Math.sin(a)*.13,.02))}
+  g.userData.crown=crown;return g}
+function sprout(){const g=new THREE.Group();g.add(cyl(.02,.025,.16,toon(0x5cb84a),0,.08,0,.008));[-1,1].forEach(sx=>{const l=leaf(.2,toon(0x5cb84a),.3);l.position.y=.16;l.rotation.set(0,sx>0?0:Math.PI,.5);g.add(l)});return g}
+const B_ONDEH=[
+  (R,an)=>{const b=ell(.5,.46,.5,ON.g,0,.46,0);R.add(b);flakes(R,0,.46,0,.5,.46,.5,55,3,true);gulaCap(R,0,.9,0,.2,3);
+    [-1,1].forEach(sx=>R.add(ell(.13,.07,.16,ON.g2,sx*.22,.06,.18)));face(R,{ex:.17,ey:.52,ez:.42,er:.105,iris:0x5a3418})},
+  (R,an)=>{R.add(ell(.58,.48,.62,ON.g,0,.6,0));flakes(R,0,.6,0,.58,.48,.62,65,5,true);gulaCap(R,0,1.06,.05,.22,4);
+    [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sz])=>leg(R,sx*.32,sz*.32,.35,.25,.1,ON.g2));
+    const nut=ell(.2,.18,.18,ON.husk,0,1.0,-.38,.04);R.add(nut);const sp=sprout();sp.position.set(0,1.16,-.38);R.add(sp);an.push({o:sp,t:'sway'});
+    R.add(ell(.1,.1,.12,ON.g,0,.62,-.62));face(R,{ex:.2,ey:.68,ez:.54,er:.105,iris:0x5a3418})},
+  (R,an)=>{R.add(ell(.62,.48,.8,ON.g,0,.75,-.05));flakes(R,0,.75,-.05,.62,.48,.8,60,7,false);
+    [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sz])=>leg(R,sx*.38,sz*.48,.5,.42,.12,ON.g2));
+    const hd=ell(.46,.42,.44,ON.g,0,1.18,.72);R.add(hd);flakes(R,0,1.18,.72,.46,.42,.44,30,8,true);gulaCap(R,0,1.56,.72,.2,4);
+    [-1,1].forEach(sx=>{const l=leaf(.36,toon(0x3f9a3a),.35);l.position.set(sx*.38,1.4,.65);l.rotation.set(0,sx>0?.3:Math.PI-.3,.7);R.add(l)});
+    coconutShell(R,0,1.12,-.2,.5);const p=palm(1,.45,0,5);p.position.set(0,1.46,-.2);R.add(p);an.push({o:p.userData.crown,t:'sway'});
+    R.add(ell(.1,.1,.14,ON.g,0,.78,-.9));face(R,{ex:.17,ey:1.2,ez:1.08,er:.1,iris:0x5a3418})},
+  (R,an)=>{R.add(ell(.82,.62,1.0,ON.g,0,1.0,-.05));flakes(R,0,1.0,-.05,.82,.62,1.0,80,9,false);
+    [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sz])=>leg(R,sx*.5,sz*.6,.75,.72,.17,ON.g2));
+    const hd=ell(.56,.5,.52,ON.g,0,1.55,.95);R.add(hd);flakes(R,0,1.55,.95,.56,.5,.52,36,10,true);gulaCap(R,0,2.0,.92,.26,5);
+    [-1,1].forEach(sx=>{const l=leaf(.5,toon(0x3f9a3a),.32);l.position.set(sx*.45,1.82,.85);l.rotation.set(0,sx>0?.3:Math.PI-.3,.55);R.add(l)});
+    coconutShell(R,0,1.5,-.25,.68);const p=palm(5,1.0,3,8);p.position.set(0,1.98,-.25);R.add(p);an.push({o:p.userData.crown,t:'sway'});
+    R.add(ell(.12,.12,.18,ON.g,0,1.05,-1.08));face(R,{ex:.2,ey:1.6,ez:1.4,er:.1,iris:0x5a3418,lid:0x6cc94f})},
+  (R,an)=>{R.add(ell(1.05,.8,1.3,ON.g,0,1.3,-.05));flakes(R,0,1.3,-.05,1.05,.8,1.3,110,11,false);
+    [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sz])=>{const f=leg(R,sx*.66,sz*.78,1.0,.98,.24,ON.g2);[-1,0,1].forEach(k=>R.add(ell(.05,.04,.05,ON.meat,sx*.66+k*.1,.08,sz*.78+.55,.01)))});
+    R.add(ell(.68,.6,.64,ON.g,0,2.05,1.25));flakes(R,0,2.05,1.25,.68,.6,.64,46,12,true);gulaCap(R,0,2.6,1.22,.34,7);
+    [-1,1].forEach(sx=>{for(let k=0;k<3;k++){const l=leaf(.6-k*.1,toon(k%2?0x5cb84a:0x3f9a3a),.3);l.position.set(sx*.55,2.35-k*.12,1.1);l.rotation.set(0,sx>0?.2+k*.3:Math.PI-.2-k*.3,.4-k*.15);R.add(l)}});
+    coconutShell(R,0,1.95,-.3,.9);const p=palm(8,1.5,6,10);p.position.set(0,2.6,-.3);R.add(p);an.push({o:p.userData.crown,t:'sway'});
+    R.add(ell(.15,.15,.22,ON.g,0,1.35,-1.4));face(R,{ex:.25,ey:2.1,ez:1.82,er:.11,iris:0x8a4a14,lid:0x6cc94f,fang:true})}
+];
+
+/* ---------- KARIPAP: pastry blob → biped → spicy tiger king ---------- */
+const KP={p:toon(0xf0b85a),c:toon(0xc98234),s:toon(0x9c4a18),b:toon(0xffe2ad),d:toon(0xd08f3e)};
+function pastry(par,x,y,z,rx,ry,rz,n,spiky){par.add(ell(rx,ry,rz,KP.p,x,y,z));for(let i=0;i<n;i++){const t=-1+i*(2/(n-1));const px=t*rx*.96,py=ry*Math.sqrt(Math.max(0,1-(px/rx)**2));
+  const k=spiky?cone(.09*rx/.6,.28*rx/.6,KP.c,x+px,y+py+.06,z,.015):ell(.11*rx/.6,.15*rx/.6,.16*rz/.4,KP.c,x+px,y+py,z,.02);k.rotation.z=-Math.atan2(px/rx,py/ry)*.9;par.add(k)}}
+function stripes(par,x,y,z,rx,ry,rz,n,seed,mat){const r=rnd(seed);for(let i=0;i<n;i++){const a=-.9+i*(1.8/(n-1)),p={x:Math.sin(a)*rx,z:-Math.cos(a)*rz*.6};const s=ell(.05,ry*.35,.12,mat||KP.s,x+p.x*.98,y+ry*(.2+r()*.2),z+p.z,0);s.lookAt(x+p.x*3,y+ry*.3,z+p.z*3);par.add(s)}}
+const B_KARIPAP=[
+  (R,an)=>{pastry(R,0,.42,0,.6,.42,.38,13);[-1,1].forEach(sx=>R.add(ell(.13,.07,.15,KP.d,sx*.25,.06,.14)));face(R,{ex:.18,ey:.45,ez:.33,er:.105,iris:0x7a2a14})},
+  (R,an)=>{pastry(R,0,.56,0,.7,.5,.42,15);[-1,1].forEach(sx=>{R.add(ell(.15,.08,.18,KP.d,sx*.3,.07,.15));R.add(ell(.11,.13,.11,KP.p,sx*.72,.5,.08))});
+    const st=smoke(3,4,.4,.1);st.position.set(0,1.1,0);R.add(st);an.push({o:st,t:'smoke',rise:.5});
+    const ch=chili(.28);ch.position.set(.3,1.0,0);ch.rotation.z=-.4;R.add(ch);face(R,{ex:.2,ey:.6,ez:.38,er:.105,iris:0x7a2a14})},
+  (R,an)=>{pastry(R,0,.95,0,.58,.62,.42,13,true);R.add(ell(.36,.4,.1,KP.b,0,.85,.33,.02));stripes(R,0,.95,0,.58,.62,.42,4,3);
+    [-1,1].forEach(sx=>{leg(R,sx*.24,0,.5,.45,.12,KP.d);const a=ell(.12,.22,.12,KP.p,sx*.66,.85,.1);a.rotation.z=sx*.4;R.add(a);
+      const ch=chili(.3);ch.position.set(sx*.3,1.5,.1);ch.rotation.z=sx*.5+Math.PI;ch.rotation.z=-sx*.35;R.add(ch)});
+    const t=G(0,.6,-.4);for(let i=0;i<4;i++)t.add(ell(.07,.07,.07,i%2?KP.s:KP.p,0,i*.1,-i*.08,.015));R.add(t);an.push({o:t,t:'wag'});
+    face(R,{ex:.19,ey:1.05,ez:.37,er:.1,iris:0x7a2a14})},
+  (R,an)=>{R.add(ell(.55,.62,.45,KP.p,0,1.05,0));R.add(ell(.38,.45,.12,KP.b,0,.98,.36,.02));stripes(R,0,1.05,0,.55,.62,.45,5,4);
+    [-1,1].forEach(sx=>{leg(R,sx*.26,.02,.6,.58,.15,KP.d);const a=ell(.16,.32,.16,KP.p,sx*.68,1.05,.08);a.rotation.z=sx*.35;R.add(a);R.add(ell(.15,.12,.16,KP.b,sx*.8,.74,.12,.02))});
+    pastry(R,0,1.85,.08,.58,.44,.42,13,true);R.add(ell(.26,.16,.12,KP.b,0,1.74,.44,.02));R.add(ell(.06,.04,.04,toon(0x3d1f12),0,1.82,.55,.01));
+    stripes(R,0,1.85,.08,.58,.44,.42,4,5);
+    [-1,1].forEach(sx=>{const e=cone(.13,.24,KP.p,sx*.4,2.25,.05,.015);e.rotation.z=-sx*.35;R.add(e);R.add(cone(.07,.13,toon(0xff9fb0),sx*.4,2.23,.1,0))});
+    const tl=G(0,.75,-.4);for(let i=0;i<7;i++)tl.add(ell(.075,.075,.075,i%2?KP.s:KP.p,0,i*.1,-i*.09+i*i*.01,.015));R.add(tl);an.push({o:tl,t:'wag'});
+    for(let i=0;i<4;i++)R.add(cone(.06,.16,KP.c,0,1.55-i*.18,-.4-i*.02,.015));
+    face(R,{ex:.2,ey:1.92,ez:.4,er:.095,iris:0x7a2a14,lid:0xf0b85a,fang:true,my:1.72,mz:.5})},
+  (R,an)=>{R.add(ell(.75,.8,.6,KP.p,0,1.4,0));R.add(ell(.5,.58,.15,KP.b,0,1.32,.48,.02));stripes(R,0,1.4,0,.75,.8,.6,6,6,toon(0xb3301c));
+    [-1,1].forEach(sx=>{leg(R,sx*.34,.02,.8,.78,.2,KP.d);const a=ell(.22,.42,.22,KP.p,sx*.92,1.38,.1);a.rotation.z=sx*.35;R.add(a);R.add(ell(.2,.16,.22,KP.b,sx*1.06,.98,.14,.02));
+      const pad=G(sx*.82,1.85,0);pad.add(ell(.3,.18,.3,toon(0xe5b23a)));for(let i=0;i<7;i++){const a2=i/6*Math.PI;pad.add(ell(.05,.05,.07,toon(0xc98a1e),Math.cos(a2)*.3*sx,.0,Math.sin(a2)*.3-.15,.01))}R.add(pad)});
+    for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const f=flame(.4);f.position.set(Math.cos(a)*.55,2.0,Math.sin(a)*.45-.05);f.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5);R.add(f);an.push({o:f,t:'flick'})}
+    pastry(R,0,2.45,.1,.72,.54,.5,15,true);R.add(ell(.32,.2,.14,KP.b,0,2.32,.55,.02));R.add(ell(.07,.05,.05,toon(0x3d1f12),0,2.42,.68,.01));stripes(R,0,2.45,.1,.72,.54,.5,5,7,toon(0xb3301c));
+    [-1,1].forEach(sx=>{const e=cone(.15,.28,KP.p,sx*.5,2.95,.05,.015);e.rotation.z=-sx*.35;R.add(e)});
+    for(let i=0;i<5;i++){const a=-.8+i*.4;const ch=chili(.36);ch.position.set(Math.sin(a)*.42,2.95,.15);ch.rotation.z=-a*.8;R.add(ch)}
+    const tl=G(0,1.0,-.55);for(let i=0;i<8;i++)tl.add(ell(.09,.09,.09,i%2?toon(0xb3301c):KP.p,0,i*.12,-i*.1+i*i*.012,.015));const tf=flame(.35);tf.position.set(0,.98,-.04);tl.add(tf);R.add(tl);an.push({o:tl,t:'wag'},{o:tf,t:'flick'});
+    face(R,{ex:.25,ey:2.53,ez:.5,er:.1,iris:0xb3301c,lid:0xf0b85a,fang:true,my:2.3,mz:.62})}
+];
+
+/* ---------- SERI MUKA: square kuih → pandan-skirted guardian → pandan queen ---------- */
+const SM={g:toon(0x7cc95a),w:toon(0xfff6e6),pA:toon(0x2f8a2f),pB:toon(0x48a83e),gold:toon(0xe5b23a)};
+function seriBlock(par,y,w,d,h1,h2){par.add(block(w,d,h1,SM.w,0,y,0,.07));const r=rnd(3);for(let i=0;i<Math.round(w*14);i++){const g=new THREE.Mesh(U,toon(0xeedfc2));g.scale.set(.03,.014,.01);g.position.set((r()-.5)*w*.85,y+.06+r()*(h1-.12),d/2+.005);g.rotation.z=r()*3;par.add(g)}
+  par.add(block(w,d,h2,SM.g,0,y+h1-.01,0,.07));const gl=new THREE.Mesh(new THREE.CircleGeometry(w*.18,20),new THREE.MeshBasicMaterial({color:0xd4f5b6}));gl.rotation.x=-Math.PI/2;gl.scale.set(1.5,.6,1);gl.position.set(-w*.2,y+h1+h2-.005,-d*.1);par.add(gl);return y+h1+h2}
+function skirt(par,y,r,n,len,spread){const g=G(0,y,0);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;const l=leaf(len,i%2?SM.pA:SM.pB,.2);l.rotation.set(0,-a,-spread);l.position.set(Math.cos(a)*r,0,Math.sin(a)*r);g.add(l)}par.add(g);return g}
+const B_SERI=[
+  (R,an)=>{const top=seriBlock(R,.08,.85,.8,.32,.3);[-1,1].forEach(sx=>R.add(ell(.11,.06,.13,SM.w,sx*.24,.06,.18)));
+    const l=leaf(.3,SM.pB,.3);l.position.set(0,top,0);l.rotation.set(0,Math.PI/2,1.25);R.add(l);an.push({o:l,t:'sway'});face(R,{ex:.18,ey:.55,ez:.41,er:.1,iris:0x2f6a2a})},
+  (R,an)=>{const top=seriBlock(R,.14,1.0,.9,.38,.36);[-1,1].forEach(sx=>{R.add(ell(.13,.07,.15,SM.w,sx*.28,.07,.2));R.add(block(.14,.14,.2,SM.g,sx*.58,.45,.05,.04));
+      const e=leaf(.55,sx>0?SM.pB:SM.pA,.22);e.position.set(sx*.22,top,0);e.rotation.set(0,sx>0?0:Math.PI,1.25);R.add(e)});
+    face(R,{ex:.2,ey:.7,ez:.46,er:.105,iris:0x2f6a2a})},
+  (R,an)=>{R.add(block(.62,.55,.42,SM.w,0,.28,0,.07));[-1,1].forEach(sx=>{leg(R,sx*.17,.02,.32,.3,.09,SM.w);const a=block(.14,.14,.32,SM.g,sx*.4,.36,.03,.04);a.rotation.z=sx*.3;R.add(a)});
+    const top=seriBlock(R,.72,.95,.85,.3,.38);const k=M(new THREE.TorusKnotGeometry(.13,.045,64,8,2,3),SM.pB,0,top+.14,0,.012);R.add(k);
+    [-1,1].forEach(sx=>{const l=leaf(.45,SM.pA,.22);l.position.set(sx*.08,top+.12,0);l.rotation.set(0,sx>0?0:Math.PI,-.4);R.add(l)});
+    face(R,{ex:.19,ey:1.17,ez:.44,er:.1,iris:0x2f6a2a})},
+  (R,an)=>{R.add(block(.6,.5,.55,SM.w,0,.62,0,.07));const sk=skirt(R,.72,.26,14,.62,1.15);an.push({o:sk,t:'swirl'});
+    const band=new THREE.Mesh(new THREE.TorusGeometry(.36,.05,8,32),SM.gold);band.rotation.x=Math.PI/2;band.scale.set(1,.85,1);band.position.y=.78;R.add(band);
+    [-1,1].forEach(sx=>{const a=ell(.08,.26,.08,SM.g,sx*.42,.95,.05);a.rotation.z=sx*.25;R.add(a);const cuff=leaf(.2,SM.pB,.4);cuff.position.set(sx*.47,.75,.05);cuff.rotation.z=-1.3;R.add(cuff)});
+    const top=seriBlock(R,1.18,1.0,.9,.3,.42);
+    const sash=leaf(.9,SM.pB,.12);sash.position.set(-.3,1.15,.27);sash.rotation.z=-.7;R.add(sash);
+    [-1,1].forEach(sx=>{const l=leaf(.55,SM.pA,.22);l.position.set(sx*.4,top-.05,0);l.rotation.set(0,sx>0?0:Math.PI,.9);R.add(l)});
+    const k=M(new THREE.TorusKnotGeometry(.13,.045,64,8,2,3),SM.pB,0,top+.14,0,.012);R.add(k);
+    face(R,{ex:.2,ey:1.65,ez:.47,er:.1,iris:0x2f6a2a,lid:0x7cc95a})},
+  (R,an)=>{const fy=.18;R.add(block(.62,.5,.65,SM.w,0,.85+fy,0,.07));
+    const sk1=skirt(R,.95+fy,.28,20,1.0,1.3);const sk2=skirt(R,1.2+fy,.25,14,.6,1.0);an.push({o:sk1,t:'swirl'});
+    const band=new THREE.Mesh(new THREE.TorusGeometry(.37,.06,8,32),SM.gold);band.rotation.x=Math.PI/2;band.scale.set(1,.85,1);band.position.y=1.0+fy;R.add(band);
+    [-1,1].forEach(sx=>{const a=ell(.08,.3,.08,SM.g,sx*.44,1.25+fy,.05);a.rotation.z=sx*.3;R.add(a);
+      const cape=leaf(1.4,sx>0?SM.pA:SM.pB,.35);cape.position.set(sx*.2,1.55+fy,-.3);cape.rotation.set(0,sx>0?-1.9:Math.PI+1.9,-1.35);R.add(cape)});
+    const top=seriBlock(R,1.55+fy,1.1,.95,.32,.45);
+    const fan=G(0,top,-.3);for(let i=0;i<13;i++){const a=-1.3+i*(2.6/12);const l=leaf(1.0+Math.cos(a)*.35,i%2?SM.pA:SM.pB,.14);l.rotation.set(0,Math.PI/2,Math.PI/2-a);fan.add(l)}R.add(fan);an.push({o:fan,t:'sway'});
+    const gold=toon(0xffcf40,{side:THREE.DoubleSide});R.add(M(new THREE.CylinderGeometry(.3,.34,.16,12,1,true),gold,0,top+.08,.05,.01));
+    for(let i=0;i<7;i++){const a=i/7*Math.PI*2;R.add(cone(.05,i===0?.26:.14,gold,Math.sin(a)*.31,top+.22+(i===0?.06:0),Math.cos(a)*.31+.05,.01))}
+    R.add(M(new THREE.OctahedronGeometry(.07),glow(0x6fe0ff),0,top+.1,.4,0));
+    face(R,{ex:.22,ey:2.12,ez:.5,er:.1,iris:0x2f6a2a,lid:0x7cc95a,open:false})}
+];
+
+/* ---------- BAHULU: sponge → chick → runner → eagle → garuda, with sabut kelapa and smoke ---------- */
+const BH={g:toon(0xf2b544),c:toon(0xc9781e),cr:toon(0xfbe3a8),beak:toon(0xd98a2a)};
+function flowerBody(par,x,y,z,r,sy){par.add(ell(r,r*sy,r,BH.g,x,y,z));const cap=M(new THREE.SphereGeometry(r*1.01,36,14,0,Math.PI*2,0,Math.PI*.3),BH.c,x,y,z,0);cap.scale.y=sy;par.add(cap);
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*2;if(Math.abs(a-Math.PI/2)<.4)continue;par.add(ell(r*.3,r*.36*sy,r*.3,BH.g,x+Math.cos(a)*r*.9,y-r*.15*sy,z+Math.sin(a)*r*.9,.02))}}
+function beak(par,x,y,z,len,hook){const b=cone(len*.42,len,BH.beak,x,y,z+len*.4,.012);b.rotation.x=Math.PI/2+(hook?.35:0);par.add(b)}
+function wing(par,sx,x,y,z,len,ember_,an){const piv=G(x,y,z);const n=5;for(let i=0;i<n;i++){const f=ell(len*(.32-i*.03),len*.12,len*.05,i===n-1&&ember_?toon(0xd94a2a):BH.g,sx*len*(.25+i*.17),-i*len*.05,-i*.01,.02);f.rotation.z=sx*(-.2-i*.12);piv.add(f)}
+  const fib=sabut(20,len*.7,1.0,40+sx,true);fib.rotation.z=-sx*1.45;fib.position.set(sx*len*.2,0,-.05);piv.add(fib);
+  if(ember_){for(let i=0;i<3;i++){const e=ember(.05);e.position.set(sx*len*(.75+i*.12),-.2-i*.05,.02);piv.add(e);an.push({o:e,t:'pulse'})}}
+  par.add(piv);an.push({o:piv,t:'flap',sx});return piv}
+const B_BAHULU=[
+  (R,an)=>{flowerBody(R,0,.44,0,.46,.92);[-1,1].forEach(sx=>R.add(ell(.12,.06,.14,BH.cr,sx*.22,.05,.16)));
+    const t=sabut(12,.25,1.2,11);t.position.set(0,.84,-.05);R.add(t);const sm=smoke(1,5,.2,.1);sm.position.set(0,1.0,-.05);R.add(sm);an.push({o:sm,t:'smoke',rise:.6});
+    face(R,{ex:.17,ey:.5,ez:.39,er:.105,iris:0x6b3a10})},
+  (R,an)=>{flowerBody(R,0,.62,0,.5,1);beak(R,0,.6,.42,.16);[-1,1].forEach(sx=>{birdLeg(R,sx*.18,.05,.2,.2,.04);const w=ell(.16,.24,.08,BH.g,sx*.5,.62,-.05);w.rotation.z=sx*.5;R.add(w)});
+    const t=sabut(20,.38,1.5,12);t.position.set(0,1.08,-.05);R.add(t);for(let i=0;i<2;i++){const e=ember(.05);e.position.set((i-.5)*.15,1.25,-.05);R.add(e);an.push({o:e,t:'pulse'})}
+    const sm=smoke(2,6,.3,.12);sm.position.set(0,1.3,-.1);R.add(sm);an.push({o:sm,t:'smoke',rise:.7});face(R,{ex:.19,ey:.74,ez:.42,er:.105,iris:0x6b3a10})},
+  (R,an)=>{const b=ell(.42,.4,.6,BH.g,0,1.0,-.05);b.rotation.x=.25;R.add(b);R.add(ell(.3,.28,.3,BH.cr,0,.92,.32,.02));[-1,1].forEach(sx=>birdLeg(R,sx*.18,.05,.7,.7,.045));
+    R.add(cyl(.14,.18,.35,BH.g,0,1.3,.35));flowerBody(R,0,1.55,.45,.32,.95);beak(R,0,1.5,.72,.2);
+    const crest=sabut(18,.35,1.3,13);crest.position.set(0,1.82,.4);R.add(crest);
+    [-1,1].forEach(sx=>{const w=ell(.12,.3,.08,BH.g,sx*.42,1.05,-.1);w.rotation.set(-.5,0,sx*.7);R.add(w)});
+    const tail=sabut(26,.6,.9,14,true);tail.position.set(0,1.05,-.6);tail.rotation.x=-1.9;R.add(tail);
+    for(let i=0;i<3;i++){const e=ember(.05);e.position.set((i-1)*.12,1.12,-.95);R.add(e);an.push({o:e,t:'pulse'})}
+    const sm=smoke(4,7,.3,.13);sm.position.set(0,1.0,-1.15);sm.rotation.x=-1.2;R.add(sm);an.push({o:sm,t:'smoke',rise:.9});
+    face(R,{ex:.12,ey:1.62,ez:.72,er:.08,iris:0x6b3a10,spread:.45})},
+  (R,an)=>{R.add(ell(.5,.62,.45,BH.g,0,1.15,0));const chest=G(0,1.1,.4);flowerBody(chest,0,0,0,.25,.9);chest.scale.z=.35;R.add(chest);
+    [-1,1].forEach(sx=>birdLeg(R,sx*.2,.05,.6,.6,.05));flowerBody(R,0,1.92,.1,.38,.95);beak(R,0,1.86,.42,.24,true);
+    const crest=sabut(26,.5,1.4,15);crest.position.set(0,2.22,0);R.add(crest);const sm=smoke(4,8,.4,.15);sm.position.set(0,2.5,-.1);R.add(sm);an.push({o:sm,t:'smoke',rise:1.0});
+    [-1,1].forEach(sx=>wing(R,sx,sx*.4,1.5,-.2,1.0,false,an));
+    const tail=sabut(26,.7,.8,16,true);tail.position.set(0,.75,-.35);tail.rotation.x=-2.2;R.add(tail);
+    face(R,{ex:.15,ey:2.0,ez:.4,er:.085,iris:0x6b3a10,lid:0xf2b544,spread:.4,open:false,my:1.78,mz:.45})},
+  (R,an)=>{R.add(ell(.65,.8,.55,BH.g,0,1.5,0));const chest=G(0,1.45,.5);flowerBody(chest,0,0,0,.34,.9);chest.scale.z=.35;R.add(chest);R.add(M(new THREE.TorusGeometry(.36,.04,8,30),toon(0xffcf40),0,1.45,.58,.01));
+    [-1,1].forEach(sx=>{birdLeg(R,sx*.26,.05,.8,.8,.065)});flowerBody(R,0,2.45,.12,.46,.95);beak(R,0,2.38,.5,.3,true);
+    const crest=sabut(40,.7,1.5,17);crest.position.set(0,2.8,0);R.add(crest);for(let i=0;i<3;i++){const f=flame(.35);f.position.set((i-1)*.22,2.85,-.05);R.add(f);an.push({o:f,t:'flick'})}
+    [-1,1].forEach(sx=>wing(R,sx,sx*.5,1.95,-.2,1.6,true,an));
+    const tail=sabut(36,1.0,.8,18,true);tail.position.set(0,1.0,-.45);tail.rotation.x=-2.2;R.add(tail);const tf=flame(.4);tf.position.set(0,.55,-1.2);tf.rotation.x=-1.6;R.add(tf);an.push({o:tf,t:'flick'});
+    const ring=G(0,1.6,0);const r=rnd(9);for(let i=0;i<10;i++){const a=i/10*Math.PI*2;const p=new THREE.Mesh(U,new THREE.MeshToonMaterial({color:0xe2dcd6,gradientMap:gm,transparent:true,opacity:.75,depthWrite:false}));p.scale.setScalar(.16+r()*.08);p.position.set(Math.cos(a)*1.9,Math.sin(a*2)*.12,Math.sin(a)*1.9);ring.add(p)}R.add(ring);an.push({o:ring,t:'orbit'});
+    const sm=smoke(5,9,.5,.16);sm.position.set(0,3.2,-.1);R.add(sm);an.push({o:sm,t:'smoke',rise:1.2});
+    face(R,{ex:.18,ey:2.55,ez:.5,er:.09,iris:0xb3301c,lid:0xf2b544,spread:.4,open:false,my:2.28,mz:.55})}
+];
+
+/* ---------- KUIH LAPIS: slab → two-slice body → floating rainbow sage ---------- */
+const PAL0=[0xff8fb8,0xfff3f6],PAL1=[0xff8fb8,0xfff3f6,0x9be38a],PALR=[0xff8fb8,0xffd36b,0x9be38a,0x8ecbff,0xc3a6ff];
+function slab(par,x,y,z,w,d,hh,n,pal){const lh=hh/n;for(let i=0;i<n;i++)par.add(block(w,d,lh+.002,toon(pal[i%pal.length]),x,y+i*lh,z,.025,.012));return y+hh}
+function curl(par,x,y,z,R,col,rot){const t=M(new THREE.TorusGeometry(R,.035,8,24,Math.PI*1.5),toon(col),x,y,z,.01);t.scale.z=2.2;t.rotation.set(rot[0],rot[1],rot[2]);par.add(t);return t}
+function ribbon(par,pts,w,pal,an){const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));const g=new THREE.Group();const n=28;
+  for(let i=0;i<n;i++){const t=i/(n-1);const p=curve.getPoint(t),tg=curve.getTangent(t);const s=block(w*(1-t*.5),.16*(1-t*.4),.05,toon(pal[i%pal.length]),0,0,0,.015,.008);s.position.copy(p);s.lookAt(p.clone().add(tg));s.rotateX(Math.PI/2);g.add(s)}par.add(g);return g}
+const B_LAPIS=[
+  (R,an)=>{slab(R,0,.08,0,.82,.55,.7,5,PAL0);[-1,1].forEach(sx=>R.add(ell(.1,.06,.12,toon(0xff8fb8),sx*.22,.06,.15)));face(R,{ex:.18,ey:.45,ez:.29,er:.1,iris:0xa0306a})},
+  (R,an)=>{const top=slab(R,0,.12,0,.92,.6,.92,7,PAL0);[-1,1].forEach(sx=>{R.add(ell(.12,.07,.14,toon(0xff8fb8),sx*.25,.07,.17));R.add(ell(.09,.12,.09,toon(0xff8fb8),sx*.52,.5,.05))});
+    curl(R,.05,top+.12,0,.14,0xff8fb8,[0,Math.PI/2,-.3]);face(R,{ex:.2,ey:.6,ez:.32,er:.105,iris:0xa0306a})},
+  (R,an)=>{slab(R,0,.32,0,.62,.45,.5,5,PAL1);[-1,1].forEach(sx=>{leg(R,sx*.17,.02,.36,.34,.08,toon(0xff8fb8));const a=ell(.08,.18,.08,toon(0xfff3f6),sx*.38,.6,.03);a.rotation.z=sx*.4;R.add(a)});
+    const top=slab(R,0,.86,0,.95,.6,.6,6,PAL1);[-1,1].forEach(sx=>curl(R,sx*.4,top+.12,0,.17,sx>0?0x9be38a:0xff8fb8,[0,Math.PI/2,sx>0?-.5:.5+Math.PI]));
+    face(R,{ex:.2,ey:1.15,ez:.32,er:.1,iris:0xa0306a})},
+  (R,an)=>{const fl=G(0,0,0);R.add(fl);const parts=G(0,.35,0);fl.add(parts);
+    [.5,.42,.34,.26].forEach((w,i)=>{const s=G(0,.62-i*.17,0);slab(s,0,0,0,w,w*.75,.1,2,[PALR[i],PALR[(i+2)%5]]);parts.add(s);an.push({o:s,t:'spinSlow',k:i%2?1:-1})});
+    const top=slab(fl,0,1.15,0,1.0,.62,.66,8,PALR);[-1,1].forEach(sx=>curl(fl,sx*.44,top+.12,0,.2,PALR[sx>0?3:0],[0,Math.PI/2,sx>0?-.5:.5+Math.PI]));
+    [-1,1].forEach(sx=>{const rb=ribbon(fl,[[sx*.5,1.25,0],[sx*.75,1.0,.1],[sx*.8,.7,.2],[sx*.65,.45,.25]],.12,PALR,an)});
+    fl.add(M(new THREE.OctahedronGeometry(.08),glow(0xfff2a0),0,top+.05,.36,0));an.push({o:fl,t:'float'});
+    face(R===fl?fl:fl,{ex:.21,ey:1.45,ez:.34,er:.1,iris:0x6a3aa0,lid:0xff8fb8})},
+  (R,an)=>{const fl=G(0,0,0);R.add(fl);
+    [.62,.54,.46,.38,.3].forEach((w,i)=>{const s=G(0,1.2-i*.19,0);slab(s,0,0,0,w,w*.75,.12,2,[PALR[i%5],PALR[(i+2)%5]]);fl.add(s);an.push({o:s,t:'spinSlow',k:i%2?1:-1})});
+    const top=slab(fl,0,1.5,0,1.15,.7,.78,10,PALR);
+    for(let i=0;i<7;i++){const a=-.9+i*.3;const s=G(Math.sin(a)*.4,top,-.05);s.rotation.z=-a*.8;slab(s,0,0,0,.12,.1,.38+Math.cos(a)*.2,4,PALR.slice(i%3));fl.add(s)}
+    [-1,1].forEach(sx=>curl(fl,sx*.52,top-.05,0,.24,PALR[sx>0?3:0],[0,Math.PI/2,sx>0?-.5:.5+Math.PI]));
+    const tail=ribbon(fl,[[0,.4,-.2],[.5,.1,-.6],[.1,-.05,-1.1],[-.6,.25,-1.2],[-.8,.7,-.8],[-.5,1.1,-.6]],.2,PALR,an);an.push({o:tail,t:'sway'});
+    const rings=G(0,1.6,0);PALR.slice(0,4).forEach((c,i)=>{const r=M(new THREE.TorusGeometry(1.25+i*.12,.03,8,48),glow(c),0,0,0,0);r.rotation.x=Math.PI/2+(i-1.5)*.2;rings.add(r)});fl.add(rings);an.push({o:rings,t:'orbit'});
+    fl.add(M(new THREE.OctahedronGeometry(.1),glow(0xfff2a0),0,top-.2,.4,0));an.push({o:fl,t:'float'});
+    face(fl,{ex:.24,ey:1.85,ez:.39,er:.105,iris:0x6a3aa0,lid:0xff8fb8,open:false,my:1.66,mz:.4})}
+];
+/* ---------- kitchen props for the ingredient, dough and cooking stages ---------- */
+function fireRing(par,y,r,n,an,logs){if(logs!==false)[0,1,2].forEach(i=>{const l=cyl(.06,.07,r*1.6,toon(0x7a4a26),0,y+.06,0,.01);l.rotation.set(Math.PI/2,0,i*Math.PI/3);par.add(l)});
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2;const f=flame(.22+(i%2)*.08);f.position.set(Math.cos(a)*r*.6,y+.08,Math.sin(a)*r*.6);par.add(f);an.push({o:f,t:'flick'})}}
+function coals(par,y,r,n,an,seed){const rr=rnd(seed||3);for(let i=0;i<n;i++){const a=rr()*Math.PI*2,d=rr()*r;const t=sabut(8,.18,1.4,seed+i);t.position.set(Math.cos(a)*d,y,Math.sin(a)*d);par.add(t);const e=ember(.04+rr()*.03);e.position.set(Math.cos(a)*d,y+.05,Math.sin(a)*d);par.add(e);an.push({o:e,t:'pulse'})}}
+function pot(par,y,r,hh,col){const m=toon(col,{side:THREE.DoubleSide});par.add(M(new THREE.CylinderGeometry(r,r*.88,hh,32,1,true),m,0,y+hh/2,0,.02));
+  par.add(M(new THREE.CircleGeometry(r*.88,32),m,0,y+.01,0,0).rotateX(Math.PI/2));const rim=M(new THREE.TorusGeometry(r,.035,8,40),toon(col),0,y+hh,0,.01);rim.rotation.x=Math.PI/2;par.add(rim);
+  [-1,1].forEach(sx=>{const hd=M(new THREE.TorusGeometry(.1,.025,8,16,Math.PI),toon(0x3a3a40),sx*(r+.04),y+hh*.8,0,.01);hd.rotation.set(0,Math.PI/2,sx>0?-Math.PI/2:Math.PI/2);par.add(hd)})}
+function liquid(par,y,r,col){const d=new THREE.Mesh(new THREE.CircleGeometry(r,32),toon(col));d.rotation.x=-Math.PI/2;d.position.y=y;par.add(d)}
+function bubbles(par,y,r,n,an,seed){const g=G(0,y,0);const rr=rnd(seed||2);for(let i=0;i<n;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),new THREE.MeshToonMaterial({color:0xffffff,gradientMap:gm,transparent:true,opacity:.8}));const a=rr()*Math.PI*2,d=r*(.3+rr()*.6);b.position.set(Math.cos(a)*d,0,Math.sin(a)*d);b.userData={ph:i/n,x0:b.position.x,s:1};g.add(b)}par.add(g);an.push({o:g,t:'bubble'})}
+function bowl(par,y,r,col,stripe){const b=M(new THREE.SphereGeometry(r,32,16,0,Math.PI*2,Math.PI/2,Math.PI/2),toon(col,{side:THREE.DoubleSide}),0,y+r*.75,0,.02);b.scale.y=.75;par.add(b);
+  const rim=M(new THREE.TorusGeometry(r,.03,8,40),toon(col),0,y+r*.75,0,.01);rim.rotation.x=Math.PI/2;par.add(rim);
+  if(stripe){const s=M(new THREE.TorusGeometry(r*.93,.022,8,40),toon(stripe),0,y+r*.6,0,0);s.rotation.x=Math.PI/2;par.add(s)}
+  par.add(cyl(r*.4,r*.45,.06,toon(col),0,y+.03,0,.01));return y+r*.75}
+function feet(par,col,x,z,s){[-1,1].forEach(sx=>par.add(ell(.11*s,.06*s,.13*s,toon(col),sx*x,.05*s,z)))}
+function flour(par,cx,cy,cz,rx,ry,rz,n,seed){const r=rnd(seed);for(let i=0;i<n;i++){const p=onSurf(rx,ry,rz,r(),r()*.5+.5);if(p.z>rz*.3&&Math.abs(p.y)<ry*.6)continue;const d=new THREE.Mesh(new THREE.SphereGeometry(.018,6,4),toon(0xffffff));d.position.set(cx+p.x,cy+p.y,cz+p.z);par.add(d)}}
+
+/* ---------- Ondeh-ondeh: gula melaka → pandan dough → boiling pot ---------- */
+const N_ONDEH=[
+  (R,an)=>{R.add(cyl(.36,.38,.52,toon(0x6b3410),0,.34,0,.03));R.add(cyl(.34,.36,.04,toon(0x8a4a1c),0,.61,0,.01));const r=rnd(4);for(let i=0;i<10;i++){const a=r()*Math.PI*2;R.add(ell(.03,.02,.03,toon(0xa0602a),Math.cos(a)*.3,.15+r()*.4,Math.sin(a)*.3,0))}
+    feet(R,0x4f2608,.18,.14,1);const sp=G(0,.62,0);[-1,1].forEach(sx=>{const l=leaf(.42,toon(sx>0?0x48a83e:0x2f8a2f),.22);l.rotation.set(0,sx>0?.2:Math.PI-.2,1.0);sp.add(l)});R.add(sp);an.push({o:sp,t:'sway'});
+    face(R,{ex:.15,ey:.4,ez:.36,er:.1,iris:0x3a1a08})},
+  (R,an)=>{R.add(ell(.46,.42,.46,toon(0x7fd36a),0,.44,0));R.add(ell(.16,.07,.16,ON.gula,.12,.85,-.05,.02));R.add(ell(.05,.12,.05,ON.gula,.2,.74,.08,.02));
+    flour(R,0,.44,0,.47,.43,.47,40,6);feet(R,0x5cb84a,.2,.15,1);[-1,1].forEach(sx=>R.add(ell(.1,.12,.1,toon(0x7fd36a),sx*.47,.42,.1)));
+    face(R,{ex:.17,ey:.5,ez:.4,er:.105,iris:0x3a6a1a})},
+  (R,an)=>{fireRing(R,0,.6,6,an);pot(R,.22,.6,.6,0x9aa3ad);liquid(R,.72,.54,0xbfe3f2);bubbles(R,.74,.5,6,an,3);
+    const d=G(0,0,0);d.add(ell(.36,.34,.36,toon(0x7fd36a),0,.95,0));d.add(ell(.13,.06,.13,ON.gula,-.1,1.27,-.05,.02));face(d,{ex:.13,ey:1.02,ez:.32,er:.09,iris:0x3a6a1a});R.add(d);an.push({o:d,t:'bob'});
+    const st=smoke(3,12,.6,.13);st.position.y=1.15;R.add(st);an.push({o:st,t:'smoke',rise:.7})},
+  B_ONDEH[3],B_ONDEH[4]];
+
+/* ---------- Karipap: potato → pastry dough → frying in a kuali ---------- */
+const N_KARIPAP=[
+  (R,an)=>{R.add(ell(.42,.34,.36,toon(0xc9a06a),0,.34,0));const r=rnd(7);for(let i=0;i<7;i++){const p=onSurf(.42,.34,.36,r(),r());if(p.z>.15&&Math.abs(p.y)<.2)continue;R.add(ell(.025,.015,.025,toon(0x8a6236),p.x,.34+p.y,p.z,0))}
+    feet(R,0xa8804a,.2,.12,1);const ch=chili(.3);ch.position.set(.05,.66,0);ch.rotation.z=-.3;R.add(ch);an.push({o:ch,t:'sway'});
+    face(R,{ex:.15,ey:.38,ez:.32,er:.1,iris:0x5a3a14})},
+  (R,an)=>{const pale=toon(0xf6e6c4);R.add(ell(.62,.45,.4,pale,0,.45,0));for(let i=0;i<13;i++){const t=-1+i*(2/12);const px=t*.6,py=.45*Math.sqrt(Math.max(0,1-(px/.62)**2));const k=ell(.08,.11,.12,toon(0xe9d4a8),px,.45+py,0,.02);R.add(k)}
+    R.add(ell(.14,.08,.08,toon(0xe8902a),.35,.82,.12,.02));flour(R,0,.45,0,.63,.46,.41,50,8);feet(R,0xe0cba0,.24,.12,1);
+    [-1,1].forEach(sx=>R.add(ell(.1,.12,.1,pale,sx*.64,.42,.08)));face(R,{ex:.18,ey:.48,ez:.36,er:.105,iris:0x7a2a14})},
+  (R,an)=>{fireRing(R,0,.7,7,an,false);R.add(cyl(.5,.55,.12,toon(0x3a3a40),0,.08,0,.015));
+    const w=M(new THREE.SphereGeometry(.85,36,18,0,Math.PI*2,Math.PI/2,Math.PI/2),toon(0x2f2f35,{side:THREE.DoubleSide}),0,.78,0,.02);w.scale.y=.6;R.add(w);
+    [-1,1].forEach(sx=>{const hd=M(new THREE.TorusGeometry(.12,.03,8,16,Math.PI),toon(0x7a4a26),sx*.92,.78,0,.01);hd.rotation.set(Math.PI/2,0,sx>0?-Math.PI/2:Math.PI/2);R.add(hd)});
+    liquid(R,.66,.72,0xf2c14e);bubbles(R,.68,.6,7,an,5);
+    const kp=G(0,0,0);pastry(kp,0,.86,0,.5,.34,.3,11);face(kp,{ex:.15,ey:.88,ez:.27,er:.09,iris:0x7a2a14});R.add(kp);an.push({o:kp,t:'bob'})},
+  B_KARIPAP[3],B_KARIPAP[4]];
+
+/* ---------- Seri muka: coconut cup of santan → pulut mound → steamer ---------- */
+const N_SERI=[
+  (R,an)=>{const s=M(new THREE.SphereGeometry(.45,32,16,0,Math.PI*2,Math.PI/2,Math.PI/2),ON.husk,0,.5,0,.02);s.scale.y=.95;R.add(s);
+    const rim=M(new THREE.TorusGeometry(.45,.035,8,40),ON.meat,0,.5,0,.01);rim.rotation.x=Math.PI/2;R.add(rim);liquid(R,.47,.42,0xfffdf6);
+    feet(R,0x4a2a14,.18,.14,1);const sp=G(0,.47,0);const l=leaf(.5,SM.pB,.22);l.rotation.set(0,.4,1.15);sp.add(l);R.add(sp);an.push({o:sp,t:'sway'});
+    face(R,{ex:.15,ey:.3,ez:.4,er:.1,iris:0x4a2a14})},
+  (R,an)=>{R.add(ell(.46,.38,.44,SM.w,0,.38,0));const r=rnd(12);for(let i=0;i<40;i++){const p=onSurf(.46,.38,.44,r(),r());if(p.z>.2&&Math.abs(p.y)<.25)continue;const g=new THREE.Mesh(U,toon(0xeedfc2));g.scale.set(.035,.016,.016);g.position.set(p.x*1.01,.38+p.y*1.01,p.z*1.01);g.rotation.set(r()*3,r()*3,0);R.add(g)}
+    R.add(ell(.36,.12,.34,SM.g,0,.7,0,.03));[[.25,.6,.2],[-.28,.58,.12],[.05,.6,-.3]].forEach(p=>R.add(ell(.06,.12,.06,SM.g,p[0],p[1],p[2],.02)));
+    feet(R,0xeedfc2,.2,.15,1);face(R,{ex:.16,ey:.4,ez:.38,er:.1,iris:0x2f6a2a})},
+  (R,an)=>{fireRing(R,0,.6,6,an);pot(R,.22,.6,.4,0xb8c0c8);R.add(cyl(.66,.62,.22,toon(0xc9d0d8),0,.73,0,.02));R.add(cyl(.6,.6,.02,toon(0x9aa3ad),0,.85,0,0));
+    const top=seriBlock(R,.85,.75,.7,.24,.22);face(R,{ex:.16,ey:1.2,ez:.36,er:.09,iris:0x2f6a2a});
+    const st=smoke(5,14,.8,.15);st.position.y=1.0;R.add(st);an.push({o:st,t:'smoke',rise:.9})},
+  B_SERI[3],B_SERI[4]];
+
+/* ---------- Bahulu: egg → batter bowl → brass mould over sabut kelapa ---------- */
+const N_BAHULU=[
+  (R,an)=>{R.add(ell(.36,.46,.36,toon(0xfff4e2),0,.48,0));for(let i=0;i<9;i++){const a=i/9*Math.PI*2;const c=cone(.07,.14,toon(0xfff4e2),Math.cos(a)*.27,.9,Math.sin(a)*.27,.012);R.add(c)}
+    R.add(ell(.22,.06,.22,toon(0xffc93c),0,.86,0,.015));birdLeg(R,-.13,.05,.12,.12,.035);birdLeg(R,.13,.05,.12,.12,.035);flour(R,0,.48,0,.37,.47,.37,24,3);
+    face(R,{ex:.14,ey:.5,ez:.32,er:.1,iris:0x6b3a10})},
+  (R,an)=>{const y=bowl(R,0,.62,0xf2f6ff,0x5a8fd6);liquid(R,y-.04,.58,0xffe7a0);const b=G(0,0,0);b.add(ell(.38,.36,.36,toon(0xffe7a0),0,y+.1,0,.03));face(b,{ex:.14,ey:y+.15,ez:.32,er:.095,iris:0x6b3a10});R.add(b);an.push({o:b,t:'bob'});
+    const wh=G(.42,y+.25,-.1);wh.rotation.z=-.5;wh.add(cyl(.03,.03,.55,toon(0x8a6236),0,.42,0,.01));for(let i=0;i<4;i++){const l=M(new THREE.TorusGeometry(.1,.008,6,20),toon(0xc0c8d0),0,.05,0,0);l.scale.y=1.8;l.rotation.y=i*Math.PI/4;wh.add(l)}R.add(wh);an.push({o:wh,t:'stir'})},
+  (R,an)=>{coals(R,.05,.6,9,an,21);R.add(cyl(.72,.72,.14,toon(0xc9952e),0,.32,0,.02));
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const c=G(Math.cos(a)*.5,.4,Math.sin(a)*.5);for(let k=0;k<6;k++){const b=a+k;c.add(ell(.04,.02,.04,toon(0x7a5414),Math.cos(k)*.06,0,Math.sin(k)*.06,0))}R.add(c)}
+    flowerBody(R,0,.62,0,.3,.85);face(R,{ex:.11,ey:.65,ez:.26,er:.08,iris:0x6b3a10});
+    const lid=G(0,1.15,-.1);lid.rotation.x=-.35;lid.add(cyl(.5,.55,.06,toon(0xb08024),0,0,0,.015));coals(lid,.04,.35,5,an,31);R.add(lid);
+    const sm=smoke(5,15,.7,.15);sm.position.set(0,1.3,-.15);R.add(sm);an.push({o:sm,t:'smoke',rise:1.0});
+    const sm2=smoke(3,16,1.2,.12);sm2.position.set(0,.25,0);R.add(sm2);an.push({o:sm2,t:'smoke',rise:.6})},
+  B_BAHULU[3],B_BAHULU[4]];
+
+/* ---------- Kuih lapis: tapioca root → batter drop → layered tray in the steamer ---------- */
+const N_LAPIS=[
+  (R,an)=>{const r=ell(.3,.48,.3,toon(0x8b5a33),0,.5,0);R.add(r);R.add(ell(.27,.04,.27,toon(0xfffaf0),0,.96,0,.01));for(let i=0;i<8;i++)R.add(ell(.012,.08,.012,toon(0x6b4020),Math.cos(i)*.3,.3+i*.05,Math.sin(i)*.3,0));
+    const tp=G(0,.98,0);for(let i=0;i<5;i++){const l=leaf(.32,toon(0x48a83e),.25);l.rotation.set(0,i/5*Math.PI*2,.75);tp.add(l)}tp.add(cyl(.015,.015,.15,toon(0xb0303a),0,.07,0,0));R.add(tp);an.push({o:tp,t:'sway'});
+    feet(R,0x6b4020,.17,.12,1);smallArms(R,0x8b5a33,.3,.45,.05,.85);face(R,{ex:.13,ey:.5,ez:.28,er:.12,iris:0x4a2a14,spread:.35})},
+  (R,an)=>{const b=G(0,0,0);[0xff8fb8,0xfff3f6,0xff8fb8,0xfff3f6].forEach((c,i)=>{const s=M(new THREE.SphereGeometry(.44,36,8,0,Math.PI*2,Math.PI*(.25+i*.19),Math.PI*.19+.01),toon(c),0,.42,0,.02);b.add(s)});
+    b.add(M(new THREE.SphereGeometry(.44,36,10,0,Math.PI*2,0,Math.PI*.26),toon(0xff8fb8),0,.42,0,.02));b.add(cone(.16,.32,toon(0xff8fb8),0,.92,0,.02));
+    const pud=new THREE.Mesh(new THREE.CircleGeometry(.55,32),toon(0xffb3cf));pud.rotation.x=-Math.PI/2;pud.position.y=.01;b.add(pud);
+    face(b,{ex:.15,ey:.42,ez:.4,er:.1,iris:0xa0306a});R.add(b);an.push({o:b,t:'jiggle'})},
+  (R,an)=>{fireRing(R,0,.6,6,an);pot(R,.22,.6,.4,0xb8c0c8);R.add(cyl(.66,.62,.2,toon(0xc9d0d8),0,.72,0,.02));
+    R.add(block(.95,.65,.08,toon(0x9aa3ad),0,.82,0,.03));const top=slab(R,0,.88,0,.82,.55,.32,3,PAL0);face(R,{ex:.16,ey:1.04,ez:.29,er:.11,iris:0xa0306a,my:.92,mz:.3});
+    const ladle=G(.45,1.55,0);ladle.rotation.z=.9;ladle.add(cyl(.12,.09,.14,toon(0xc0c8d0),0,0,0,.01));ladle.add(cyl(.02,.02,.5,toon(0x8a6236),-.05,.3,0,.01));R.add(ladle);
+    const pour=cyl(.025,.03,.45,toon(0xff8fb8),.3,1.25,0,0);R.add(pour);
+    const st=smoke(4,17,.8,.14);st.position.y=1.15;R.add(st);an.push({o:st,t:'smoke',rise:.8})},
+  B_LAPIS[3],B_LAPIS[4]];
+/* ================= Recipe-step lines: each ends as the actual kuih ================= */
+const WH=new THREE.Color(0xffffff);
+function gloss(par,x,y,z,rx,ry,rot){const g=new THREE.Mesh(U,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75,depthWrite:false}));g.scale.set(rx,ry,rx*.3);g.position.set(x,y,z);if(rot)g.rotation.set(rot[0],rot[1],rot[2]);par.add(g);return g}
+function bananaLeaf(par,w,d){const g=G(0,0,0);g.add(block(w,d,.04,toon(0x3f8f3a),0,0,0,.015,.012));const mid=block(.03,d*.95,.012,toon(0x8fcf6a),0,.04,0,.004,0);g.add(mid);
+  for(let i=0;i<7;i++){const v=block(.012,w*.42,.008,toon(0x5aab4a),0,.042,0,.003,0);v.position.set((i-3)*w*.13,.042,0);v.rotation.y=.9;g.add(v)}par.add(g);return g}
+function plate(par,r,col){par.add(cyl(r,r*.82,.06,toon(col||0xffffff),0,.03,0,.012));const rim=M(new THREE.TorusGeometry(r*.97,.022,8,40),toon(0x5a8fd6),0,.06,0,0);rim.rotation.x=Math.PI/2;par.add(rim)}
+/* grated coconut: hundreds of thin strands, one instanced mesh */
+function shreds(par,cx,cy,cz,rx,ry,rz,n,seed,skip){const r=rnd(seed);const im=new THREE.InstancedMesh(new THREE.BoxGeometry(.016,.012,.085),toon(0xfffcf2),n);const o=new THREE.Object3D();let k=0;
+  for(let i=0;i<n*3&&k<n;i++){const p=onSurf(rx,ry,rz,r(),r()*.95+.05);if(skip&&skip(p))continue;o.position.set(cx+p.x*1.02,cy+p.y*1.02,cz+p.z*1.02);o.lookAt(cx+p.x*2,cy+p.y*2,cz+p.z*2);o.rotateX(Math.PI/2);o.rotateZ(r()*Math.PI);o.rotateY((r()-.5)*.8);o.updateMatrix();im.setMatrixAt(k++,o.matrix)}
+  im.count=k;par.add(im);return im}
+/* grated coconut lying flat on the surface: short flat flakes, dense, slight ivory variation */
+function coconutCoat(par,cx,cy,cz,rx,ry,rz,n,seed,skip){const r=rnd(seed);const im=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshToonMaterial({color:0xffffff,gradientMap:gm}),n);
+  const o=new THREE.Object3D(),c=new THREE.Color();let k=0;
+  for(let i=0;i<n*3&&k<n;i++){const p=onSurf(rx,ry,rz,r(),r()*.97+.03);if(skip&&skip(p))continue;
+    o.position.set(cx+p.x*1.01,cy+p.y*1.01,cz+p.z*1.01);o.lookAt(cx+p.x*2,cy+p.y*2,cz+p.z*2);o.rotateZ(r()*Math.PI);o.scale.set(.05+r()*.025,.017,.013);o.updateMatrix();im.setMatrixAt(k,o.matrix);
+    c.setHex(r()<.25?0xf3ead6:0xffffff);im.setColorAt(k,c);k++}
+  im.count=k;par.add(im);return im}
+function grains(par,x0,x1,y0,y1,z,n,seed){const r=rnd(seed);for(let i=0;i<n;i++){const g=new THREE.Mesh(U,toon(0xf1e6cf));g.scale.set(.034,.015,.01);g.position.set(x0+r()*(x1-x0),y0+r()*(y1-y0),z);g.rotation.z=r()*3;par.add(g)}}
+function drops(par,list,an){list.forEach(p=>{const d=ell(.035,.06,.035,toon(0xbfe8ff,{transparent:true,opacity:.85}),p[0],p[1],p[2],.008);par.add(d)})}
+function smallArms(par,col,x,y,z,s){[-1,1].forEach(sx=>{const a=ell(.09*s,.11*s,.09*s,toon(col),sx*x,y,z);par.add(a)})}
+const FACE=(par,x,y,z,er,iris,extra)=>face(par,Object.assign({ex:x,ey:y,ez:z,er,iris,spread:.22},extra||{}));
+
+/* ---- ONDEH-ONDEH: gula melaka → pandan dough → boiling → hot & wet → ondeh-ondeh in kelapa ---- */
+const PANDAN=0x5fbd48;
+const R_ONDEH=[
+  (R,an)=>{R.add(cyl(.38,.4,.5,toon(0x6b3410),0,.33,0,.03));R.add(cyl(.36,.38,.05,toon(0x8a4a1c),0,.6,0,.01));gloss(R,-.2,.5,.32,.06,.12);
+    const r=rnd(4);for(let i=0;i<14;i++){const a=r()*Math.PI*2;if(Math.sin(a)>.5)continue;R.add(ell(.03,.02,.03,toon(0xa0602a),Math.cos(a)*.38,.15+r()*.38,Math.sin(a)*.38,0))}
+    feet(R,0x4f2608,.18,.14,1);smallArms(R,0x6b3410,.42,.32,.05,1);
+    const sp=G(0,.62,0);[-1,1].forEach(sx=>{const l=leaf(.44,toon(sx>0?0x48a83e:0x2f8a2f),.22);l.rotation.set(0,sx>0?.2:Math.PI-.2,1.05);sp.add(l)});R.add(sp);an.push({o:sp,t:'sway'});
+    FACE(R,.15,.36,.37,.13,0x3a1a08)},
+  (R,an)=>{R.add(ell(.46,.43,.46,toon(PANDAN),0,.45,0));R.add(ell(.17,.07,.17,ON.gula,.12,.86,-.06,.02));gloss(R,.14,.88,-.02,.04,.02);R.add(ell(.05,.13,.05,ON.gula,.22,.74,.1,.02));
+    flour(R,0,.45,0,.47,.44,.47,50,6);feet(R,0x5cb84a,.2,.15,1);smallArms(R,PANDAN,.47,.42,.1,1);gloss(R,-.22,.68,.3,.07,.04,[0,0,.5]);
+    FACE(R,.17,.44,.4,.135,0x2f6a1a)},
+  (R,an)=>{fireRing(R,0,.6,6,an);pot(R,.22,.6,.6,0x9aa3ad);liquid(R,.72,.54,0xbfe3f2);bubbles(R,.74,.5,7,an,3);
+    const d=G(0,0,0);d.add(ell(.36,.34,.36,toon(PANDAN),0,.95,0));d.add(ell(.13,.06,.13,ON.gula,-.1,1.27,-.05,.02));gloss(d,-.17,1.12,.24,.05,.03,[0,0,.5]);
+    [-1,1].forEach(sx=>d.add(ell(.07,.09,.07,toon(PANDAN),sx*.36,.9,.1)));FACE(d,.13,.95,.32,.11,0x2f6a1a);R.add(d);an.push({o:d,t:'bob'});
+    const st=smoke(3,12,.6,.13);st.position.y=1.15;R.add(st);an.push({o:st,t:'smoke',rise:.7})},
+  (R,an)=>{R.add(cyl(.5,.5,.04,toon(0xc0c8d0),0,.16,0,.012));for(let i=0;i<12;i++){const a=i/12*Math.PI*2,d=.18+(i%3)*.1;const hole=new THREE.Mesh(new THREE.CircleGeometry(.025,10),glow(0x6a7078));hole.rotation.x=-Math.PI/2;hole.position.set(Math.cos(a)*d,.181,Math.sin(a)*d);R.add(hole)}
+    const hd=cyl(.03,.03,.9,toon(0x8a6236),.85,.3,0,.01);hd.rotation.z=1.2;R.add(hd);
+    const b=G(0,0,0);b.add(ell(.43,.4,.43,toon(0x5cc24a),0,.58,0));b.add(ell(.15,.06,.15,ON.gula,.1,.97,-.05,.02));
+    gloss(b,-.22,.82,.3,.08,.05,[0,0,.6]);gloss(b,.24,.72,.3,.04,.025);gloss(b,-.05,.95,.15,.05,.02);
+    drops(b,[[.3,.42,.25],[-.32,.4,.22],[.12,.25,.36],[-.1,.22,.35],[.38,.6,.05]]);
+    smallArms(b,0x5cc24a,.44,.55,.1,1);FACE(b,.16,.56,.38,.135,0x2f6a1a);R.add(b);an.push({o:b,t:'jiggle'});
+    const st=smoke(4,13,.5,.12);st.position.y=1.02;R.add(st);an.push({o:st,t:'smoke',rise:.8})},
+  (R,an)=>{bananaLeaf(R,1.3,1.1);const b=G(0,0,0);b.add(ell(.46,.43,.46,toon(PANDAN),0,.5,0));
+    coconutCoat(b,0,.5,0,.46,.43,.46,950,21,p=>p.z>.28&&p.y>-.22&&p.y<.16&&Math.abs(p.x)<.32);
+    b.add(ell(.07,.05,.05,ON.gula,.36,.36,.26,.015));b.add(ell(.04,.08,.04,ON.gula,.38,.27,.27,.012));gloss(b,.36,.39,.31,.02,.015);
+    [-1,1].forEach(sx=>b.add(ell(.11,.06,.13,toon(0x5cb84a),sx*.2,.1,.2)));smallArms(b,PANDAN,.46,.45,.12,1);
+    FACE(b,.17,.48,.42,.14,0x2f6a1a);R.add(b);an.push({o:b,t:'jiggle'});
+    [[-.45,-.3],[.5,-.25]].forEach(p=>{const m=G(p[0],0,p[1]);m.add(ell(.13,.12,.13,toon(PANDAN),0,.17,0,.02));shreds(m,0,.17,0,.13,.12,.13,60,30+p[0]*10);R.add(m)})}
+];
+
+/* ---- KARIPAP: potato → curry filling → wrapped in pastry → frying → golden karipap ---- */
+function ropeCrimp(par,cx,cy,cz,rx,ry,n,col,sz){for(let i=0;i<n;i++){const t=-1+i*(2/(n-1));const px=t*rx*.97,py=ry*Math.sqrt(Math.max(0,1-(px/rx)**2));const k=ell(.07*sz,.1*sz,.075*sz,toon(col),cx+px,cy+py,cz,.012);k.rotation.z=-Math.atan2(px/rx,py/ry)+(i%2?.6:-.1);k.rotation.y=.5;par.add(k)}}
+/* half-moon pastry: extruded semicircle with a deep rounded bevel, plus a twisted rope edge along the arc */
+const HM={};function halfMoonGeo(R,th,bev){const k=[R,th,bev].join();if(HM[k])return HM[k];const s=new THREE.Shape();s.moveTo(-R,0);s.absarc(0,0,R,Math.PI,0,true);s.lineTo(-R,0);
+  const g=new THREE.ExtrudeGeometry(s,{depth:th,bevelEnabled:true,bevelThickness:bev,bevelSize:bev*.9,bevelSegments:8,curveSegments:40});g.translate(0,bev*.9,-th/2);g.computeVertexNormals();return HM[k]=g}
+function karipapBody(par,y,R,th,bev,col,crimp,n){const g=G(0,y,0);g.add(M(halfMoonGeo(R,th,bev),toon(col),0,0,0,.02));
+  const rr=R+bev*.75;for(let i=0;i<n;i++){const a=Math.PI-i/(n-1)*Math.PI;const k=ell(.075*R/.6,.06*R/.6,.11*R/.6,toon(crimp),Math.cos(a)*rr,Math.sin(a)*rr+bev*.9,0,.012);
+    k.rotation.z=a-Math.PI/2;k.rotation.x=(i%2?.55:-.55);g.add(k)}
+  par.add(g);g.userData={front:th/2+bev,mid:y+R*.42+bev*.9,top:y+R+bev*2};return g}
+const R_KARIPAP=[
+  (R,an)=>{R.add(ell(.42,.35,.37,toon(0xc9a06a),0,.36,0));const r=rnd(7);for(let i=0;i<9;i++){const p=onSurf(.42,.35,.37,r(),r());if(p.z>.1&&Math.abs(p.y)<.25)continue;R.add(ell(.025,.015,.025,toon(0x8a6236),p.x,.36+p.y,p.z,0))}
+    feet(R,0xa8804a,.2,.12,1);smallArms(R,0xc9a06a,.42,.32,.08,1);const ch=chili(.3);ch.position.set(.05,.68,0);ch.rotation.z=-.3;R.add(ch);an.push({o:ch,t:'sway'});
+    FACE(R,.15,.36,.33,.13,0x5a3a14)},
+  (R,an)=>{const y=bowl(R,0,.55,0xffffff,0xd9512c);const b=G(0,0,0);b.add(ell(.42,.34,.4,toon(0xe8a33a),0,y+.08,0));const r=rnd(9);
+    for(let i=0;i<12;i++){const p=onSurf(.42,.34,.4,r(),r()*.5+.5);if(p.z>.15&&p.y<.25)continue;const c=block(.09,.09,.08,toon(0xf3d27a),p.x,y+.08+p.y-.04,p.z,.02,.01);c.rotation.set(r(),r(),r());b.add(c)}
+    for(let i=0;i<6;i++){const p=onSurf(.42,.34,.4,r(),r()*.5+.5);if(p.z>.15&&p.y<.25)continue;b.add(ell(.04,.04,.04,toon(0x6fbf3a),p.x,y+.08+p.y,p.z,.008))}
+    const cl=leaf(.22,toon(0x2f7a2a),.4);cl.position.set(-.05,y+.42,0);cl.rotation.z=.9;b.add(cl);gloss(b,-.18,y+.25,.28,.06,.03,[0,0,.5]);
+    FACE(b,.15,y+.08,.38,.125,0x7a2a14);R.add(b);an.push({o:b,t:'jiggle'});const st=smoke(2,9,.3,.1);st.position.y=y+.45;R.add(st);an.push({o:st,t:'smoke',rise:.5})},
+  (R,an)=>{const k=karipapBody(R,.12,.58,.22,.13,0xf4e3bf,0xe6cf9f,19);
+    const r=rnd(8);for(let i=0;i<22;i++){const a=r()*Math.PI,d=r()*.5;R.add(ell(.016,.016,.006,toon(0xffffff),Math.cos(a)*d,.24+Math.sin(a)*d,-k.userData.front-.002,0))}
+    feet(R,0xe0cba0,.24,.12,1);smallArms(R,0xf4e3bf,.72,.32,.04,1);
+    const pin=G(-.75,.12,.25);pin.rotation.y=.6;pin.add(cyl(.07,.07,.5,toon(0xc9955a),0,0,0,.01).rotateZ(Math.PI/2));[-1,1].forEach(sx=>pin.add(cyl(.03,.03,.14,toon(0xa8743a),sx*.32,0,0,.008).rotateZ(Math.PI/2)));R.add(pin);
+    FACE(R,.17,k.userData.mid,k.userData.front-.01,.13,0x7a2a14,{spread:.05})},
+  (R,an)=>{fireRing(R,0,.7,7,an,false);R.add(cyl(.5,.55,.12,toon(0x3a3a40),0,.08,0,.015));
+    const w=M(new THREE.SphereGeometry(.85,36,18,0,Math.PI*2,Math.PI/2,Math.PI/2),toon(0x2f2f35,{side:THREE.DoubleSide}),0,.78,0,.02);w.scale.y=.6;R.add(w);
+    [-1,1].forEach(sx=>{const hd=M(new THREE.TorusGeometry(.12,.03,8,16,Math.PI),toon(0x7a4a26),sx*.92,.78,0,.01);hd.rotation.set(Math.PI/2,0,sx>0?-Math.PI/2:Math.PI/2);R.add(hd)});
+    liquid(R,.66,.72,0xf2c14e);bubbles(R,.68,.6,9,an,5);
+    const kp=G(0,0,0);const k=karipapBody(kp,.6,.44,.18,.1,0xf0c46e,0xd9a24a,15);gloss(kp,-.2,k.userData.mid+.12,k.userData.front+.005,.06,.03);FACE(kp,.14,k.userData.mid,k.userData.front-.01,.11,0x7a2a14,{spread:.05});R.add(kp);an.push({o:kp,t:'bob'})},
+  (R,an)=>{plate(R,.9);const b=G(0,0,0);const k=karipapBody(b,.14,.62,.24,.14,0xe9b04f,0xc98234,21);
+    const r=rnd(11);for(let i=0;i<18;i++){const a=r()*Math.PI,d=.3+r()*.32;const x=Math.cos(a)*d,y=.14+Math.sin(a)*d+.12;if(Math.abs(x)<.36&&y<.62&&y>.2)continue;[1,-1].forEach(sd=>b.add(ell(.04,.03,.006,toon(0xcf8a36),x,y,sd*(k.userData.front+.002),0)))}
+    gloss(b,-.32,.58,k.userData.front+.006,.08,.035,[0,0,.5]);feet(b,0xd9a24a,.26,.14,1);smallArms(b,0xe9b04f,.78,.36,.05,1);FACE(b,.18,k.userData.mid,k.userData.front-.01,.14,0x7a2a14,{spread:.05});R.add(b);an.push({o:b,t:'jiggle'});
+    const sm=G(.62,.06,.35);sm.add(cyl(.16,.13,.08,toon(0xffffff),0,.04,0,.01));sm.add(cyl(.14,.14,.02,toon(0xd92a1c),0,.08,0,0));R.add(sm);
+    const st=smoke(2,19,.3,.09);st.position.y=1.05;R.add(st);an.push({o:st,t:'smoke',rise:.4})}
+];
+
+/* ---- SERI MUKA: santan → steamed pulut → pressed & custard poured → steaming → seri muka slice ---- */
+const R_SERI=[
+  (R,an)=>{const s=M(new THREE.SphereGeometry(.45,32,16,0,Math.PI*2,Math.PI/2,Math.PI/2),ON.husk,0,.5,0,.02);s.scale.y=.95;R.add(s);
+    const r=rnd(5);for(let i=0;i<30;i++){const a=r()*Math.PI*2,b=Math.PI/2+r()*1.3;const f=cyl(.006,.006,.12,toon(0x4a2a14),Math.cos(a)*Math.sin(b)*.45,.5+Math.cos(b)*.43,Math.sin(a)*Math.sin(b)*.45,0);f.rotation.set(r(),r(),r());R.add(f)}
+    const rim=M(new THREE.TorusGeometry(.45,.035,8,40),ON.meat,0,.5,0,.01);rim.rotation.x=Math.PI/2;R.add(rim);liquid(R,.47,.42,0xfffdf6);gloss(R,-.1,.48,.1,.08,.02,[Math.PI/2,0,0]);
+    feet(R,0x4a2a14,.18,.14,1);smallArms(R,0x6b3f22,.46,.32,.05,1);const sp=G(0,.47,0);const l=leaf(.5,SM.pB,.22);l.rotation.set(0,.4,1.15);sp.add(l);R.add(sp);an.push({o:sp,t:'sway'});
+    FACE(R,.15,.27,.41,.125,0x4a2a14)},
+  (R,an)=>{R.add(ell(.46,.38,.44,SM.w,0,.38,0));const r=rnd(12);for(let i=0;i<70;i++){const p=onSurf(.46,.38,.44,r(),r());if(p.z>.15&&Math.abs(p.y)<.3&&Math.abs(p.x)<.35)continue;const g=new THREE.Mesh(U,toon(0xeedfc2));g.scale.set(.035,.016,.016);g.position.set(p.x*1.01,.38+p.y*1.01,p.z*1.01);g.rotation.set(r()*3,r()*3,0);R.add(g)}
+    gloss(R,-.2,.6,.25,.06,.03,[0,0,.5]);feet(R,0xeedfc2,.2,.15,1);smallArms(R,0xfff6e6,.46,.36,.08,1);FACE(R,.16,.38,.4,.13,0x2f6a2a)},
+  (R,an)=>{R.add(block(1.0,.9,.05,toon(0xb8c0c8),0,0,0,.02));
+    const b=G(0,0,0);b.add(block(.8,.7,.55,SM.w,0,.12,0,.07));grains(b,-.36,-.2,.16,.6,.352,10,4);grains(b,.2,.36,.16,.6,.352,10,5);grains(b,-.3,.3,.15,.22,.352,8,6);
+    const cus=toon(0x8fd46c);b.add(block(.82,.72,.09,cus,0,.64,0,.03,.012));gloss(b,-.18,.735,.05,.1,.04,[Math.PI/2,0,.3]);
+    [[-.3,.36],[.05,.36],[.33,.36],[.4,.1],[-.41,-.05]].forEach((p,i)=>{const d=ell(.045,.09+(i%2)*.05,.03,cus,p[0],.6-(i%2)*.05,p[1],.01);if(Math.abs(p[0])>.39){d.scale.set(.03,.09,.045)}b.add(d)});
+    feet(b,0xeedfc2,.2,.12,1);smallArms(b,0xfff6e6,.46,.38,.05,1);FACE(b,.15,.4,.37,.13,0x2f6a2a);R.add(b);an.push({o:b,t:'jiggle'});
+    const jug=G(.38,1.25,0);jug.rotation.z=.85;jug.add(cyl(.17,.14,.32,toon(0xffffff),0,0,0,.015));const sp=cone(.05,.12,toon(0xffffff),-.17,.13,0,.01);sp.rotation.z=1.2;jug.add(sp);jug.add(cyl(.15,.15,.02,cus,0,.15,0,0));R.add(jug);
+    R.add(cyl(.025,.03,.36,cus,.12,.92,0,0))},
+  (R,an)=>{fireRing(R,0,.6,6,an);pot(R,.22,.6,.4,0xb8c0c8);R.add(cyl(.66,.62,.22,toon(0xc9d0d8),0,.73,0,.02));R.add(cyl(.6,.6,.02,toon(0x9aa3ad),0,.85,0,0));
+    seriBlock(R,.85,.75,.7,.24,.22);FACE(R,.15,1.18,.37,.11,0x2f6a2a);
+    const st=smoke(5,14,.8,.15);st.position.y=1.35;R.add(st);an.push({o:st,t:'smoke',rise:.9})},
+  (R,an)=>{bananaLeaf(R,1.25,1.15);const b=G(0,0,0);b.add(block(.92,.86,.42,SM.w,0,.05,0,.07));grains(b,-.4,.4,.12,.42,.435,40,8);
+    b.add(block(.92,.86,.34,toon(0x7cc95a),0,.46,0,.07));gloss(b,-.22,.81,.1,.14,.05,[Math.PI/2,0,.3]);gloss(b,.3,.68,.435,.05,.08);
+    b.add(block(.86,.8,.02,toon(0x5fae45),0,.46,0,.01,0));feet(b,0xeedfc2,.24,.25,1.1);smallArms(b,0x7cc95a,.5,.62,.05,1);
+    FACE(b,.18,.62,.44,.135,0x2f6a2a);R.add(b);an.push({o:b,t:'jiggle'})}
+];
+
+/* ---- KUIH BAHULU: egg → batter → batter in the brass mould → baking over sabut kelapa → golden bahulu ---- */
+/* solid shapes: flower-moulded bahulu (extruded 8-lobe outline with rounded bevel), lathe egg */
+const FG={};function flowerGeo(R,depth,bev,lobes){const k=[R,depth,bev,lobes].join();if(FG[k])return FG[k];const s=new THREE.Shape();const n=160;
+  for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;const r=R*(1+.17*Math.pow(Math.abs(Math.cos(lobes*a/2)),1.6)-.08);const x=Math.cos(a)*r,y=Math.sin(a)*r;i?s.lineTo(x,y):s.moveTo(x,y)}
+  const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelThickness:bev,bevelSize:bev*.75,bevelSegments:6,curveSegments:4});g.rotateX(-Math.PI/2);g.translate(0,bev,0);g.computeVertexNormals();return FG[k]=g}
+function flowerKuih(par,y,r,col,crust){const g=G(0,y,0);const depth=r*.24,bev=r*.22,top=depth+bev*2;
+  g.add(M(flowerGeo(r,depth,bev,8),toon(col),0,0,0,.02));
+  g.add(M(flowerGeo(r*.86,r*.02,r*.12,8),toon(crust),0,top-r*.12,0,.012));
+  const dome=M(new THREE.SphereGeometry(r*.8,40,16,0,Math.PI*2,0,Math.PI/2),toon(crust),0,top-.01,0,.015);dome.scale.y=.42;g.add(dome);
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const d=ell(r*.06,r*.2,r*.04,toon(new THREE.Color(crust).multiplyScalar(.85).getHex()),Math.cos(a)*r*.55,top+r*.12,Math.sin(a)*r*.55,0);d.rotation.set(Math.PI/2-.35,0,0);d.lookAt(0,top+r*2,0);g.add(d)}
+  par.add(g);g.userData={top:y+top,front:r*1.18,mid:y+top*.5};return g}
+function eggGeo(R,H){const pts=[];for(let i=0;i<=40;i++){const t=i/40*Math.PI;pts.push(new THREE.Vector2(Math.max(.0005,Math.sin(t)*R*(1+.13*Math.cos(t))),-Math.cos(t)*H))}return new THREE.LatheGeometry(pts,56)}
+function eggR(R,H,y){const c=-y/H,s=Math.sqrt(Math.max(0,1-c*c));return s*R*(1+.13*c)}
+function crackLine(par,cy,R,H,y0,col){const pts=[];const n=26;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,yy=y0+(i%2?.04:-.04);const r=eggR(R,H,yy)*1.012;pts.push(new THREE.Vector3(Math.cos(a)*r,cy+yy,Math.sin(a)*r))}
+  par.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true,'centripetal'),180,.011,6,true),toon(col)))}
+function brassMould(par,y,filled,an){par.add(cyl(.82,.86,.18,toon(0xc9952e),0,y+.09,0,.02));const rim=M(new THREE.TorusGeometry(.83,.045,10,48),toon(0xe0b04a),0,y+.18,0,.01);rim.rotation.x=Math.PI/2;par.add(rim);
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const c=G(Math.cos(a)*.55,y+.18,Math.sin(a)*.55);c.add(M(flowerGeo(.15,.005,.01,8),toon(0x6e4a10),0,-.012,0,0));if(filled)c.add(M(flowerGeo(.13,.01,.03,8),toon(filled),0,0,0,.008));par.add(c)}}
+const R_BAHULU=[
+  (R,an)=>{const H=.42,Rr=.34,cy=.47;R.add(M(eggGeo(Rr,H),toon(0xfff1dc),0,cy,0,.03));crackLine(R,cy,Rr,H,.2,0x8a6a4a);
+    const r=rnd(5);for(let i=0;i<7;i++){const a=Math.PI+(r()-.5)*2.4,yy=(r()-.4)*.5;const rr=eggR(Rr,H,yy);R.add(ell(.022,.016,.008,toon(0xe6c9a2),Math.cos(a)*rr,cy+yy,Math.sin(a)*rr,0))}
+    gloss(R,-.15,cy+.2,.25,.04,.07,[0,0,.4]);[-1,1].forEach(sx=>R.add(ell(.1,.055,.13,toon(0xf2a03a),sx*.14,.05,.12)));
+    [-1,1].forEach(sx=>{const a=ell(.07,.1,.07,toon(0xfff1dc),sx*.37,cy-.04,.04);a.rotation.z=sx*.4;R.add(a)});
+    FACE(R,.13,cy-.02,eggR(Rr,H,-.02)-.01,.13,0x6b3a10)},
+  (R,an)=>{const y=bowl(R,0,.62,0xf2f6ff,0x5a8fd6);liquid(R,y-.04,.58,0xffe7a0);const b=G(0,0,0);b.add(ell(.38,.36,.36,toon(0xffe7a0),0,y+.1,0,.03));
+    for(let i=0;i<5;i++){const t=M(new THREE.TorusGeometry(.1+i*.06,.012,6,24,Math.PI*1.2),toon(0xfff3c8),0,y-.03,0,0);t.rotation.x=Math.PI/2;t.rotation.z=i;b.add(t)}
+    gloss(b,-.14,y+.3,.22,.05,.03);FACE(b,.14,y+.1,.32,.12,0x6b3a10);R.add(b);an.push({o:b,t:'bob'});
+    const wh=G(.42,y+.25,-.1);wh.rotation.z=-.5;wh.add(cyl(.03,.03,.55,toon(0x8a6236),0,.42,0,.01));for(let i=0;i<4;i++){const l=M(new THREE.TorusGeometry(.1,.008,6,20),toon(0xc0c8d0),0,.05,0,0);l.scale.y=1.8;l.rotation.y=i*Math.PI/4;wh.add(l)}R.add(wh);an.push({o:wh,t:'stir'})},
+  (R,an)=>{brassMould(R,0,0xffe9a8);const b=G(0,0,0);b.add(M(flowerGeo(.3,.16,.1,8),toon(0xffe9a8),0,.16,0,.02));const dm=M(new THREE.SphereGeometry(.26,32,14,0,Math.PI*2,0,Math.PI/2),toon(0xfff0bf),0,.52,0,.012);dm.scale.y=.45;b.add(dm);
+    gloss(b,-.12,.58,.12,.05,.02,[Math.PI/2,0,0]);smallArms(b,0xffe9a8,.36,.34,.08,.8);FACE(b,.12,.34,.36,.11,0x6b3a10);R.add(b);an.push({o:b,t:'jiggle'})},
+  (R,an)=>{coals(R,.05,.65,10,an,21);brassMould(R,.14,0xe0a43a);const k=flowerKuih(R,.3,.3,0xf2b544,0xc9781e);FACE(R,.12,k.userData.mid+.02,k.userData.front-.02,.11,0x6b3a10);
+    const lid=G(0,.72,-.72);lid.rotation.x=-1.05;lid.add(cyl(.6,.62,.06,toon(0xb08024),0,0,0,.015));lid.add(cyl(.05,.05,.12,toon(0x7a5414),0,.08,0,.01));coals(lid,.05,.42,6,an,31);R.add(lid);
+    const sm=smoke(5,15,.7,.15);sm.position.set(0,1.0,-.75);R.add(sm);an.push({o:sm,t:'smoke',rise:1.0});
+    const sm2=smoke(3,16,1.2,.12);sm2.position.set(0,.25,0);R.add(sm2);an.push({o:sm2,t:'smoke',rise:.6})},
+  (R,an)=>{plate(R,.85);const b=G(0,0,0);const k=flowerKuih(b,.06,.52,0xf2b544,0xc97a20);gloss(b,-.25,k.userData.top+.03,.1,.12,.04,[Math.PI/2,0,.4]);
+    [-1,1].forEach(sx=>b.add(ell(.1,.055,.13,toon(0xd98a2a),sx*.22,.07,.5)));smallArms(b,0xf2b544,.62,.3,.12,1);FACE(b,.17,k.userData.mid,k.userData.front-.02,.13,0x6b3a10);R.add(b);an.push({o:b,t:'jiggle'});
+    const r=rnd(3);for(let i=0;i<8;i++){const a=r()*Math.PI*2;R.add(ell(.03,.02,.03,toon(0xe0a43a),Math.cos(a)*.7,.08,Math.sin(a)*.7,.005))}}
+];
+
+/* ---- KUIH LAPIS: ubi kayu → santan batter → coloured batter → steamed layer by layer → kuih lapis slice ---- */
+const R_LAPIS=[
+  N_LAPIS[0],
+  (R,an)=>{const y=bowl(R,0,.6,0xffffff,0xff8fb8);liquid(R,y-.04,.56,0xfffaf0);const b=G(0,0,0);b.add(ell(.37,.35,.35,toon(0xfffaf0),0,y+.1,0,.03));gloss(b,-.14,y+.3,.22,.05,.03);
+    FACE(b,.14,y+.1,.32,.12,0xa0306a);R.add(b);an.push({o:b,t:'bob'});
+    const cc=G(.62,0,.25);const s=M(new THREE.SphereGeometry(.18,20,10,0,Math.PI*2,Math.PI/2,Math.PI/2),ON.husk,0,.18,0,.012);cc.add(s);liquid(cc,.17,.16,0xffffff);R.add(cc)},
+  (R,an)=>{const b=G(0,0,0);[0xff8fb8,0xfff3f6,0x9be38a,0xfff3f6].forEach((c,i)=>b.add(M(new THREE.SphereGeometry(.44,36,8,0,Math.PI*2,Math.PI*(.25+i*.19),Math.PI*.19+.01),toon(c),0,.42,0,.02)));
+    b.add(M(new THREE.SphereGeometry(.44,36,10,0,Math.PI*2,0,Math.PI*.26),toon(0xff8fb8),0,.42,0,.02));b.add(cone(.16,.32,toon(0xff8fb8),0,.92,0,.02));gloss(b,-.18,.62,.32,.06,.035,[0,0,.5]);
+    const pud=new THREE.Mesh(new THREE.CircleGeometry(.55,32),toon(0xffb3cf));pud.rotation.x=-Math.PI/2;pud.position.y=.01;b.add(pud);
+    FACE(b,.15,.4,.41,.13,0xa0306a);R.add(b);an.push({o:b,t:'jiggle'});
+    [[.62,0xff5d9a],[.8,0x5fc24a],[-.65,0xffcf40]].forEach((p,i)=>{const bt=G(p[0],0,.2-i*.15);bt.add(cyl(.07,.08,.22,toon(p[1]),0,.11,0,.01));bt.add(cyl(.035,.035,.08,toon(0xffffff),0,.26,0,.006));R.add(bt)})},
+  N_LAPIS[2],
+  (R,an)=>{plate(R,.8);const b=G(0,0,0);const n=10,lh=.08;for(let i=0;i<n;i++)b.add(block(.9,.52,lh+.002,toon(i%2?0xfff3f6:0xff6fa3),0,.07+i*lh,0,.02,.01));
+    const pe=M(new THREE.TorusGeometry(.13,.04,8,24,Math.PI*1.3),toon(0xff6fa3),.3,.07+n*lh+.06,0,.01);pe.scale.z=2.6;pe.rotation.set(0,Math.PI/2,-.4);b.add(pe);
+    gloss(b,-.32,.7,.265,.03,.12);feet(b,0xff6fa3,.24,.2,1);smallArms(b,0xff6fa3,.5,.42,.05,1);FACE(b,.18,.45,.27,.14,0xa0306a);R.add(b);an.push({o:b,t:'jiggle'})}
+];
+const BUILD={ondeh:R_ONDEH,karipap:R_KARIPAP,serimuka:R_SERI,bahulu:R_BAHULU,lapis:R_LAPIS};
+function build(L,s){const root=new THREE.Group();const an=[];BUILD[L.id][s](root,an);root.userData.anim=an;return root}
+
+function lights(sc){sc.add(new THREE.HemisphereLight(0xfff4e6,0xd9c2ae,.55));const k=new THREE.DirectionalLight(0xffffff,.62);k.position.set(3,6,5);sc.add(k);const rim=new THREE.DirectionalLight(0xfff0d0,.45);rim.position.set(-4,3,-5);sc.add(rim)}
+function ground(sc,r){const g=new THREE.Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.09,depthWrite:false}));g.rotation.x=-Math.PI/2;g.position.y=.002;sc.add(g);return g}
+function frameCam(cam,obj,pad){obj.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(obj);box.min.y=Math.min(box.min.y,0);const c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3());
+  const r=Math.max(sz.y*.6,Math.max(sz.x,sz.z)*.58,.7)*(pad||1);const dist=r/Math.tan(cam.fov*Math.PI/360)+.3;cam.position.set(0,c.y+r*.28,dist+c.z);cam.lookAt(0,c.y-.02,c.z*.5)}
+
+/* ---------- thumbnails ---------- */
+const off=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});off.setPixelRatio(1);off.setSize(260,260,false);
+const thumbs={};
+LINES.forEach(L=>{thumbs[L.id]=[0,1,2,3,4].map(s=>{const sc=new THREE.Scene();lights(sc);const cam=new THREE.PerspectiveCamera(30,1,.1,80);const o=build(L,s);o.rotation.y=-.3;sc.add(o);
+  const box=new THREE.Box3().setFromObject(o);ground(sc,Math.max(.4,(box.max.x-box.min.x)*.35));frameCam(cam,o,1.04);off.render(sc,cam);return off.domElement.toDataURL('image/png')})});
+off.dispose();
+
+/* ---------- page ---------- */
+let cur={li:0,s:0};
+STAGES.forEach((st,i)=>$('#rules').append(h('div',{class:'rule'},h('b',{text:'Step '+(i+1)+(i===4?' · Final kuih':'')}),h('small',{text:st.gate}))));
+LINES.forEach((L,li)=>{
+  const row=h('div',{class:'row'});
+  L.names.forEach((n,s)=>row.append(h('button',{class:'card','data-li':li,'data-s':s,'aria-label':n+', '+STAGES[s].name+' stage',onclick:()=>select(li,s,true)},
+    h('img',{src:thumbs[L.id][s],alt:''}),h('span',{class:'st',text:'Step '+(s+1)+' · '+L.steps[s]}),h('span',{class:'nm',text:n}),h('span',{class:'lv',text:s?'Lv '+STAGES[s].lv:'Starter'}))));
+  $('#lines').append(h('section',{class:'line '+L.cls,'aria-label':L.kuih+' line'},
+    h('div',{class:'line-head'},h('h3',{text:L.kuih+' line'}),h('span',{class:'meta',text:L.steps.join(' → ')+' · '+L.el+' type · '+L.best}),
+      h('button',{class:'pick bg-'+L.cls,text:'View '+L.names[0],onclick:()=>select(li,0,true)})),row));
+});
+
+const vc=$('#view');
+const vr=new THREE.WebGLRenderer({canvas:vc,antialias:true,alpha:true});vr.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const vs=new THREE.Scene();lights(vs);const vcam=new THREE.PerspectiveCamera(30,1,.1,80);
+let model=null,shadow=null,rotY=-.5,drag=null,spin=.3;
+function setModel(){if(model)vs.remove(model);if(shadow)vs.remove(shadow);
+  model=build(LINES[cur.li],cur.s);vs.add(model);const box=new THREE.Box3().setFromObject(model);shadow=ground(vs,Math.max(.4,(box.max.x-box.min.x)*.35));model.rotation.y=0;frameCam(vcam,model,1.1)}
+function size(){const r=vc.getBoundingClientRect();vr.setSize(r.width,r.height,false);vcam.aspect=r.width/Math.max(1,r.height);vcam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(vc);
+vc.addEventListener('pointerdown',e=>{drag={x:e.clientX,r:rotY};vc.setPointerCapture(e.pointerId);spin=0});
+vc.addEventListener('pointermove',e=>{if(drag)rotY=drag.r+(e.clientX-drag.x)*.012});
+vc.addEventListener('pointerup',()=>{drag=null;spin=.3});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock=new THREE.Clock();
+function loop(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  if(model){if(!drag&&!reduce)rotY+=spin*dt;model.rotation.y=rotY;const b=Math.abs(Math.sin(t*2.6));model.scale.set(1+(1-b)*.01,1-(1-b)*.015,1+(1-b)*.01);
+    model.userData.anim.forEach(a=>{const o=a.o;if(o.userData.p0==null)o.userData.p0=o.position.clone(),o.userData.r0=o.rotation.clone();const p0=o.userData.p0,r0=o.userData.r0;
+      if(a.t==='flick')o.scale.set(1+Math.sin(t*14+o.id)*.06,1+Math.sin(t*11+o.id)*.12,1);
+      else if(a.t==='pulse')o.scale.setScalar(1+Math.sin(t*4+o.id)*.2);
+      else if(a.t==='wag')o.rotation.y=r0.y+Math.sin(t*3.5)*.3;
+      else if(a.t==='flap')o.rotation.y=r0.y+a.sx*(Math.sin(t*5)*.22);
+      else if(a.t==='orbit')o.rotation.y=t*.8;
+      else if(a.t==='sway')o.rotation.z=r0.z+Math.sin(t*1.3)*.07;
+      else if(a.t==='swirl')o.rotation.y=Math.sin(t*1.2)*.12;
+      else if(a.t==='spinSlow')o.rotation.y=t*.5*a.k;
+      else if(a.t==='float')o.position.y=p0.y+.3+Math.sin(t*1.6)*.07;
+      else if(a.t==='bob'){o.position.y=p0.y+Math.sin(t*2.4)*.04;o.rotation.z=Math.sin(t*1.7)*.05}
+      else if(a.t==='stir')o.rotation.y=t*3;
+      else if(a.t==='jiggle'){const k=Math.sin(t*6)*.04;o.scale.set(1+k,1-k,1+k)}
+      else if(a.t==='bubble')o.children.forEach(p=>{const f=(t*.6+p.userData.ph)%1;p.position.y=f*.12;p.scale.setScalar(.5+f);p.material.opacity=.85*(1-f)});
+      else if(a.t==='smoke')o.children.forEach(p=>{const f=(t*.33+p.userData.ph)%1;p.position.y=f*a.rise;p.position.x=p.userData.x0+Math.sin(t*1.5+p.userData.ph*6)*.08;p.scale.setScalar(p.userData.s*(.7+f*1.3));p.material.opacity=.75*(1-f)})})}
+  vr.render(vs,vcam);requestAnimationFrame(loop)}
+function select(li,s,scroll){cur={li,s};const L=LINES[li],st=STAGES[s];
+  $('#i-el').textContent=L.el+' type';$('#i-el').className='tag el bg-'+L.cls;
+  $('#i-stage').textContent='Step '+(s+1)+' · '+L.steps[s];$('#i-best').textContent=L.best;
+  $('#i-name').textContent=L.names[s];$('#i-desc').textContent=L.desc[s];$('#i-kuih').textContent=L.kuih+' · '+L.steps.join(' → ');
+  $('#i-evo').textContent=s<4?'Into '+L.names[s+1]+' at '+STAGES[s+1].gate:'Final form';
+  $('#i-h').textContent=L.h[s].toFixed(1)+' m';$('#i-nat').textContent=L.nature;
+  document.querySelector('.view').className='view '+L.cls;
+  const ch=$('#chain');ch.replaceChildren();L.names.forEach((n,i)=>ch.append(h('button',{class:i===s?'on':'',onclick:()=>select(li,i,false),'aria-label':n},h('img',{src:thumbs[L.id][i],alt:''}),h('span',{text:n}))));
+  $('#prev').disabled=s===0;$('#next').disabled=s===4;
+  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',+c.dataset.li===li&&+c.dataset.s===s));
+  setModel();
+  if(scroll)document.querySelector('.stage').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+}
+$('#prev').addEventListener('click',()=>{if(cur.s>0)select(cur.li,cur.s-1,false)});
+$('#next').addEventListener('click',()=>{if(cur.s<4)select(cur.li,cur.s+1,false)});
+size();select(0,4,false);requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>
